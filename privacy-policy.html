@@ -75,6 +75,7 @@
         <li><strong>Capture Statistics:</strong> Per-site and per-API capture counts, plus a rolling log of the last 50 deliveries (webhook URL, source URL, status, duration, error text), are stored locally so the popup can display them. They never leave your machine</li>
         <li><strong>Synced Settings:</strong> The single global toggle (monitoring on/off) is stored with <code>chrome.storage.sync</code>. If you have Chrome Sync enabled, Google syncs that one flag across your signed-in devices</li>
         <li><strong>Webhook Forwarding:</strong> Captured API data is sent ONLY to webhook URLs you configure</li>
+        <li><strong>Pending Batch Queue:</strong> when batching is enabled for a webhook, captured items wait in <code>chrome.storage.local</code> until the batch is delivered, so that a browser restart or a suspended background worker cannot lose them. Only undelivered items are kept, and the queue is deleted as soon as the batch send succeeds or the retries are exhausted</li>
         <li><strong>No Third-Party Sharing:</strong> We do NOT collect, transmit, or store any data on our servers</li>
         <li><strong>No Analytics:</strong> We do NOT use analytics or tracking services</li>
     </ul>
@@ -155,7 +156,7 @@
     <h2>8. Data Retention</h2>
     <ul>
         <li><strong>Configuration Data:</strong> Stored locally until you uninstall the Extension or clear Chrome data</li>
-        <li><strong>Captured API Data:</strong> Not stored by the Extension (forwarded to your webhooks immediately)</li>
+        <li><strong>Captured API Data:</strong> Not stored after delivery. With batching disabled, items are forwarded immediately; with batching enabled, items wait in local storage for the batch window (default 5 seconds, plus at most two retries) and the queue is removed once the send succeeds or the retries are exhausted</li>
     </ul>
 
     <h2>9. Your Rights</h2>
@@ -198,7 +199,7 @@
             <ul>
                 <li><strong>Never collected by us</strong> - no telemetry, analytics, or central servers</li>
                 <li><strong>Transmitted only to YOUR webhook endpoints</strong> - destinations you control</li>
-                <li><strong>Not stored by the Extension</strong> - forwarded immediately and discarded</li>
+                <li><strong>Held only while a batch is pending</strong> - queued items sit in local storage until the batch is delivered, then the queue is deleted</li>
                 <li><strong>Not shared, sold, or used for advertising</strong></li>
             </ul>
         </li>

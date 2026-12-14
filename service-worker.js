@@ -239,25 +239,19 @@ function _scheduleStatsFlush() {
     }, STATS_FLUSH_INTERVAL_MS);
 }
 
-// Ensure pending writes are flushed before SW goes idle
-// chrome.runtime.onSuspend is the correct lifecycle hook for this in MV3
+// Durability hook for worker shutdown. MV3 does NOT reliably fire onSuspend, so
+// every queue mutation is already mirrored to storage; this only shortens the
+// window when the hook does run. Attempting a network flush here was worse than
+// useless: the worker is typically killed before fetch() resolves.
 chrome.runtime.onSuspend?.addListener(() => {
-    // Best-effort flush of pending batch queues before SW suspends
+    if (_batchPersistTimer) {
+        clearTimeout(_batchPersistTimer);
+        _batchPersistTimer = null;
+    }
     try {
-        for (const [key, queue] of batchQueues.entries()) {
-            if (queue.timer) {
-                clearTimeout(queue.timer);
-            }
-            if (queue.items.length > 0 && queue.webhook) {
-                // Fire async flush — may not complete before SW dies, but best effort
-                flushBatch(key, queue.webhook).catch(err => {
-                    console.error('[API Mirror] onSuspend batch flush error:', err.message);
-                });
-            }
-        }
-        // Do NOT clear — let the async flushes potentially complete
+        persistBatchQueues();
     } catch (err) {
-        console.error('[API Mirror] Error during batch cleanup:', err);
+        console.error('[API Mirror] Error persisting pending batches:', err);
     }
     // Flush pending storage writes
     if (_statsFlushTimer) clearTimeout(_statsFlushTimer);
@@ -421,6 +415,125 @@ function isRateLimited(webhookId, rateLimit) {
 // Batch queue state (in-memory)
 const batchQueues = new Map(); // key: webhookId, value: { items: [], timer: timeoutId, webhook: object }
 
+// ============================================================================
+// Batch queue durability
+// ============================================================================
+// MV3 terminates the service worker after ~30s idle and does not reliably fire
+// chrome.runtime.onSuspend. A queue that only lives in memory therefore loses
+// every captured item when the worker dies mid-window. Each mutation mirrors the
+// queues into chrome.storage.local and the next worker start restores them with
+// the remaining wait time.
+
+const BATCH_STORAGE_KEY = 'pendingBatches';
+const BATCH_PERSIST_BYTE_LIMIT = 2 * 1024 * 1024; // stay well inside the local quota
+const BATCH_DEFAULT_WAIT_MS = 5000;
+
+let _batchPersistTimer = null;
+
+// Debounced: a burst of captures produces one write instead of one per item.
+function scheduleBatchPersist() {
+    if (_batchPersistTimer) return;
+    _batchPersistTimer = setTimeout(() => {
+        _batchPersistTimer = null;
+        persistBatchQueues();
+    }, 250);
+}
+
+/**
+ * Snapshot the in-memory queues into a serialisable array. Queues without items
+ * are dropped so an empty storage record means "nothing pending".
+ */
+function serializeBatchQueues() {
+    const entries = [];
+    for (const [key, queue] of batchQueues.entries()) {
+        if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
+        entries.push({
+            key: key,
+            items: queue.items,
+            extraParams: queue.extraParams || null,
+            webhook: queue.webhook || null,
+            maxWaitMs: queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS,
+            retryCount: queue._retryCount || 0,
+            savedAt: Date.now()
+        });
+    }
+    return entries;
+}
+
+async function persistBatchQueues() {
+    try {
+        const entries = serializeBatchQueues();
+        if (entries.length === 0) {
+            await chrome.storage.local.remove(BATCH_STORAGE_KEY);
+            return;
+        }
+
+        const payload = { [BATCH_STORAGE_KEY]: entries };
+        // safeJSONStringify only reports an over-limit payload by returning a
+        // small {"_error":...} object instead of the data, so the marker has to
+        // be checked — measuring .length alone would always look tiny.
+        const serialized = safeJSONStringify(payload, BATCH_PERSIST_BYTE_LIMIT);
+        if (serialized.startsWith('{"_error"')) {
+            // Captured bodies can be large; refuse to write rather than blow the
+            // storage quota and break the rest of the configuration.
+            console.warn('[API Mirror] Pending batches exceed the persistence limit, kept in memory only');
+            return;
+        }
+
+        await chrome.storage.local.set(payload);
+    } catch (error) {
+        console.error('[API Mirror] Failed to persist pending batches:', error.message);
+    }
+}
+
+/**
+ * Rebuild queues saved by a previous worker instance and re-arm their timers.
+ * Entries missing a usable webhook are dropped — there is nothing to send to.
+ */
+async function restoreBatchQueues() {
+    try {
+        const stored = await chrome.storage.local.get(BATCH_STORAGE_KEY);
+        const entries = stored ? stored[BATCH_STORAGE_KEY] : null;
+        if (!Array.isArray(entries) || entries.length === 0) return;
+
+        const now = Date.now();
+        let restored = 0;
+
+        for (const entry of entries) {
+            if (!entry || typeof entry.key !== 'string') continue;
+            if (!Array.isArray(entry.items) || entry.items.length === 0) continue;
+            if (!entry.webhook || !entry.webhook.url) continue;
+            // A live capture may already have rebuilt this queue; keep the newer one.
+            if (batchQueues.has(entry.key)) continue;
+
+            const maxWaitMs = entry.maxWaitMs || BATCH_DEFAULT_WAIT_MS;
+            const age = Math.max(0, now - (entry.savedAt || now));
+            const queue = {
+                items: entry.items,
+                timer: null,
+                webhook: entry.webhook,
+                extraParams: entry.extraParams || null,
+                maxWaitMs: maxWaitMs,
+                _retryCount: entry.retryCount || 0
+            };
+            batchQueues.set(entry.key, queue);
+
+            queue.timer = setTimeout(() => {
+                flushBatch(entry.key, queue.webhook).catch(err => {
+                    console.error('[API Mirror] Restored batch flush error:', err.message);
+                });
+            }, Math.max(0, maxWaitMs - age));
+            restored++;
+        }
+
+        if (restored > 0) {
+            debugLog(`Restored ${restored} pending batch queue(s) from storage`);
+        }
+    } catch (error) {
+        console.error('[API Mirror] Failed to restore pending batches:', error.message);
+    }
+}
+
 /**
  * Add captured data to batch queue or send immediately
  * @param {object} capturedData - Captured API data
@@ -445,9 +558,10 @@ async function processBatchOrSend(capturedData, webhook, batchConfig, extraParam
     let queue = batchQueues.get(key);
     
     if (!queue) {
-        queue = { items: [], timer: null, webhook: webhook, extraParams: extraParams };
+        queue = { items: [], timer: null, webhook: webhook, extraParams: extraParams, maxWaitMs: maxWaitMs };
         batchQueues.set(key, queue);
     }
+    queue.maxWaitMs = maxWaitMs;
     
     // Add to queue
     queue.items.push(capturedData);
@@ -474,6 +588,9 @@ async function processBatchOrSend(capturedData, webhook, batchConfig, extraParam
             });
         }, maxWaitMs);
     }
+    
+    // Mirror the new item to storage so a worker restart cannot lose it
+    scheduleBatchPersist();
 }
 
 /**
@@ -509,6 +626,7 @@ async function flushBatch(key, webhook) {
         clearTimeout(queue.timer);
     }
     batchQueues.delete(key); // Remove queue object after flushing
+    scheduleBatchPersist();
     
     debugLog(`Flushing batch for ${key}: ${items.length} items`);
     
@@ -606,6 +724,7 @@ async function flushBatch(key, webhook) {
                 // Preserve extraParams across retries — otherwise the retry
                 // flushBatch would drop the query params.
                 extraParams: (existingQueue && existingQueue.extraParams) || extraParams || null,
+                maxWaitMs: 3000, // matches the retry delay below
                 _retryCount: retryCount + 1
             };
             batchQueues.set(key, retryQueue);
@@ -614,6 +733,7 @@ async function flushBatch(key, webhook) {
                     console.error('[API Mirror] Batch retry failed:', err.message);
                 });
             }, 3000); // retry after 3s
+            scheduleBatchPersist();
             debugLog(`Batch re-queued for retry (${retryCount + 1}/2):`, key, `${mergedItems.length} items`);
         }
     }
@@ -1772,6 +1892,9 @@ async function logDelivery(webhookName, webhookUrl, sourceUrl, status, duration,
     _statsDirty = true;
     _scheduleStatsFlush();
 }
+
+// Rebuild any batch queues a previous worker instance left behind
+restoreBatchQueues();
 
 debugLog("Service worker ready");
 

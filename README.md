@@ -119,7 +119,7 @@ Please do not open a public issue for vulnerabilities. Use GitHub's private vuln
 - ✅ **HTTP Method Filtering** - Monitor specific HTTP methods (GET/POST/etc)
 - ✅ **Status Code Filtering** - Capture only specific response codes
 - ✅ **Rate Limiting** - Prevent webhook flooding
-- ✅ **Batch Mode** - Aggregate requests before sending
+- ✅ **Batch Mode** - Aggregate requests before sending; the pending queue is mirrored to local storage, so a background-worker restart cannot lose it
 
 📖 **See [Advanced Features Guide](ADVANCED_FEATURES.md) for detailed documentation**
 

@@ -812,7 +812,7 @@
     "description": "Permission dialog title"
   },
   "permDialogMessage": {
-    "message": "The following hosts need permission. Confirm to request them one by one.",
+    "message": "The following hosts need permission. Confirm to request them in one prompt.",
     "description": "Permission dialog message"
   },
   "permConfirm": {

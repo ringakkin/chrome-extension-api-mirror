@@ -812,7 +812,7 @@
     "description": "Permission dialog title"
   },
   "permDialogMessage": {
-    "message": "以下域名需要授权，确认后将依次请求。",
+    "message": "以下域名需要授权，确认后将在同一个弹窗中一并请求。",
     "description": "Permission dialog message"
   },
   "permConfirm": {

@@ -333,6 +333,11 @@ async function grantNewPermission() {
 
     if (!confirmed) return;
 
+    // chrome.permissions.request() requires a user gesture, and Chrome consumes
+    // that gesture when the prompt appears. A per-host loop therefore throws
+    // "This function must be called during a user gesture" from the second host
+    // onward. Ask once for every origin instead — Chrome lists them in one prompt.
+    const origins = [];
     for (const entry of missing) {
         // Only root domains get the subdomain wildcard — matches the pattern
         // registration in the service worker. Webhooks need their exact origin.
@@ -340,25 +345,26 @@ async function grantNewPermission() {
             && entry.host.includes('.')
             && entry.host.split('.').length === 2
             && !/^\d{1,3}(\.\d{1,3}){3}$/.test(entry.host);
-        const origins = needsWildcard
-            ? [`*://${entry.host}/*`, `*://*.${entry.host}/*`]
-            : [`*://${entry.host}/*`];
-
-        try {
-            const granted = await chrome.permissions.request({ origins });
-            
-            if (granted) {
-                showMessage(`${i18n.t('permGranted')}: ${entry.host}`, 'success');
-            } else {
-                showMessage(`${i18n.t('permDenied')}: ${entry.host}`, 'error');
-                break; // Stop if user cancels
-            }
-        } catch (error) {
-            console.error('Permission request failed:', error);
-            showMessage(`${i18n.t('permFailed')}: ${error.message}`, 'error');
-            break;
+        origins.push(`*://${entry.host}/*`);
+        if (needsWildcard) {
+            origins.push(`*://*.${entry.host}/*`);
         }
     }
+
+    try {
+        const granted = await chrome.permissions.request({ origins });
+
+        if (!granted) {
+            showMessage(i18n.t('permDenied'), 'error');
+            return;
+        }
+    } catch (error) {
+        console.error('Permission request failed:', error);
+        showMessage(`${i18n.t('permFailed')}: ${error.message}`, 'error');
+        return;
+    }
+
+    showMessage(i18n.t('permGranted'), 'success');
     
     // Reload config to trigger script registration
     setTimeout(() => {

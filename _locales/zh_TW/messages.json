@@ -1,0 +1,930 @@
+{
+  "extName": {
+    "message": "API Mirror",
+    "description": "擴充功能名稱"
+  },
+  "extDescription": {
+    "message": "將你設定網站的 API 請求鏡像到你的 webhook - 擷取完整的請求/回應資料，且不影響原始流量",
+    "description": "擴充功能說明"
+  },
+  "configPageTitle": {
+    "message": "API Mirror - 設定管理",
+    "description": "設定頁面標題"
+  },
+  "popupTitle": {
+    "message": "API Mirror",
+    "description": "彈出視窗標題"
+  },
+  "tabSites": {
+    "message": "網站管理",
+    "description": "網站管理分頁"
+  },
+  "tabWebhooks": {
+    "message": "轉送設定庫",
+    "description": "轉送設定庫分頁"
+  },
+  "tabStats": {
+    "message": "監聽統計",
+    "description": "統計分頁"
+  },
+  "siteManagement": {
+    "message": "網站管理",
+    "description": "網站管理區塊標題"
+  },
+  "addSiteBtn": {
+    "message": "新增網站",
+    "description": "新增網站按鈕"
+  },
+  "siteName": {
+    "message": "網站名稱",
+    "description": "網站名稱標籤"
+  },
+  "domainPattern": {
+    "message": "網域模式",
+    "description": "網域模式標籤"
+  },
+  "domainPatternPlaceholder": {
+    "message": "例如：api.example.com 或 localhost:3000",
+    "description": "網域模式預留位置"
+  },
+  "domainPatternHint": {
+    "message": "只需填寫網域，不需 https:// 或 http://",
+    "description": "網域模式提示"
+  },
+  "siteEnabled": {
+    "message": "啟用",
+    "description": "網站啟用標籤"
+  },
+  "apiManagement": {
+    "message": "API 管理",
+    "description": "API 管理區塊標題"
+  },
+  "addApiBtn": {
+    "message": "新增 API",
+    "description": "新增 API 按鈕"
+  },
+  "apiPattern": {
+    "message": "API 模式",
+    "description": "API 模式標籤"
+  },
+  "apiPatternPlaceholder": {
+    "message": "例如：/api/users/*",
+    "description": "API 模式預留位置"
+  },
+  "webhookMode": {
+    "message": "Webhook 模式",
+    "description": "Webhook 模式標籤"
+  },
+  "inlineMode": {
+    "message": "內嵌模式",
+    "description": "內嵌 webhook 模式"
+  },
+  "referenceMode": {
+    "message": "參照模式",
+    "description": "參照 webhook 模式"
+  },
+  "webhookUrl": {
+    "message": "Webhook URL",
+    "description": "Webhook URL 標籤"
+  },
+  "customHeaders": {
+    "message": "自訂請求標頭",
+    "description": "自訂請求標頭標籤"
+  },
+  "headersLabel": {
+    "message": "請求標頭",
+    "description": "請求標頭標籤"
+  },
+  "selectWebhook": {
+    "message": "選擇 Webhook",
+    "description": "選擇 webhook 標籤"
+  },
+  "webhookLibrary": {
+    "message": "轉送設定庫",
+    "description": "轉送設定庫區塊標題"
+  },
+  "addWebhookBtn": {
+    "message": "新增 Webhook",
+    "description": "新增 webhook 按鈕"
+  },
+  "webhookName": {
+    "message": "Webhook 名稱",
+    "description": "Webhook 名稱標籤"
+  },
+  "webhookNamePlaceholder": {
+    "message": "例如：正式環境伺服器",
+    "description": "Webhook 名稱預留位置"
+  },
+  "monitoringStats": {
+    "message": "監聽統計",
+    "description": "監聽統計區塊標題"
+  },
+  "periodToday": {
+    "message": "今天",
+    "description": "Period tab: today"
+  },
+  "period7d": {
+    "message": "近 7 天",
+    "description": "Period tab: last 7 days"
+  },
+  "period30d": {
+    "message": "近 30 天",
+    "description": "Period tab: last 30 days"
+  },
+  "periodAll": {
+    "message": "全部",
+    "description": "Period tab: all time"
+  },
+  "enabledCount": {
+    "message": "已啟用",
+    "description": "已啟用數量標籤"
+  },
+  "clearStatsBtn": {
+    "message": "清除統計",
+    "description": "清除統計按鈕"
+  },
+  "btnSave": {
+    "message": "儲存",
+    "description": "儲存按鈕"
+  },
+  "btnCancel": {
+    "message": "取消",
+    "description": "取消按鈕"
+  },
+  "btnEdit": {
+    "message": "編輯",
+    "description": "編輯按鈕"
+  },
+  "btnDelete": {
+    "message": "刪除",
+    "description": "刪除按鈕"
+  },
+  "btnAddTarget": {
+    "message": "新增目標",
+    "description": "新增目標按鈕"
+  },
+  "btnTestConnection": {
+    "message": "測試連線",
+    "description": "Test connection button"
+  },
+  "monitorStatus": {
+    "message": "監聽狀態：",
+    "description": "監聽狀態標籤"
+  },
+  "openConfigBtn": {
+    "message": "開啟設定",
+    "description": "開啟設定頁面按鈕"
+  },
+  "capturedLabel": {
+    "message": "已擷取",
+    "description": "擷取數量標籤"
+  },
+  "timesLabel": {
+    "message": "次",
+    "description": "次數單位"
+  },
+  "clearBtn": {
+    "message": "清除",
+    "description": "清除按鈕"
+  },
+  "msgSaveSuccess": {
+    "message": "儲存成功！",
+    "description": "儲存成功訊息"
+  },
+  "msgDeleteSuccess": {
+    "message": "刪除成功！",
+    "description": "刪除成功訊息"
+  },
+  "noWebhooksConfigured": {
+    "message": "尚無 Webhook 設定",
+    "description": "無 webhook 訊息"
+  },
+  "webhookLibraryHint": {
+    "message": "💡 提示：這裡儲存的設定可以在多個 API 之間重複使用，方便統一管理與批次修改",
+    "description": "轉送設定庫提示"
+  },
+  "webhookUrlPlaceholder": {
+    "message": "http://localhost:3000/api/webhook",
+    "description": "Webhook URL 預留位置"
+  },
+  "headersPlaceholder": {
+    "message": "{\"Authorization\": \"Bearer token123\"}",
+    "description": "請求標頭預留位置"
+  },
+  "siteNamePlaceholder": {
+    "message": "我的網站",
+    "description": "網站名稱預留位置"
+  },
+  "apiName": {
+    "message": "API 名稱",
+    "description": "API 名稱標籤"
+  },
+  "apiNamePlaceholder": {
+    "message": "訂單分頁列表",
+    "description": "API 名稱預留位置"
+  },
+  "matchType": {
+    "message": "比對類型",
+    "description": "比對類型標籤"
+  },
+  "matchTypeContains": {
+    "message": "包含比對",
+    "description": "包含比對類型"
+  },
+  "matchTypeExact": {
+    "message": "精確比對",
+    "description": "精確比對類型"
+  },
+  "matchTypeStartsWith": {
+    "message": "前綴比對",
+    "description": "前綴比對類型"
+  },
+  "matchTypeRegex": {
+    "message": "規則運算式比對",
+    "description": "規則運算式比對類型"
+  },
+  "webhookTargetsTitle": {
+    "message": "轉送目標設定",
+    "description": "轉送目標標題"
+  },
+  "multipleTargetsHint": {
+    "message": "（可新增多個，依序轉送）",
+    "description": "多目標提示"
+  },
+  "addWebhookTarget": {
+    "message": "新增轉送目標",
+    "description": "新增轉送目標"
+  },
+  "inlineModeDesc": {
+    "message": "直接填寫 URL，適合臨時測試",
+    "description": "內嵌模式說明"
+  },
+  "referenceModeDesc": {
+    "message": "重複使用已儲存的設定，便於統一管理",
+    "description": "參照模式說明"
+  },
+  "saveToLibrary": {
+    "message": "儲存到設定庫以便重複使用",
+    "description": "儲存到設定庫核取方塊"
+  },
+  "configName": {
+    "message": "設定名稱",
+    "description": "設定名稱標籤"
+  },
+  "configNamePlaceholder": {
+    "message": "例如：正式環境主伺服器",
+    "description": "設定名稱預留位置"
+  },
+  "manageWebhooksLink": {
+    "message": "管理已儲存的設定 →",
+    "description": "管理設定連結"
+  },
+  "confirmAddBtn": {
+    "message": "確定新增",
+    "description": "確定新增按鈕"
+  },
+  "statusRunning": {
+    "message": "執行中",
+    "description": "執行中狀態"
+  },
+  "statusStopped": {
+    "message": "已停止",
+    "description": "已停止狀態"
+  },
+  "noDataCaptured": {
+    "message": "尚無擷取的資料",
+    "description": "無資料訊息"
+  },
+  "domainApiLabel": {
+    "message": "網域/API",
+    "description": "網域/API 標籤"
+  },
+  "countLabel": {
+    "message": "次數",
+    "description": "次數標籤"
+  },
+  "moreApisNotShown": {
+    "message": "還有 $COUNT$ 個 API 未顯示",
+    "description": "更多 API 訊息",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmClearStats": {
+    "message": "確定要清除所有統計資料嗎？",
+    "description": "清除統計確認"
+  },
+  "statsClearedSuccess": {
+    "message": "統計資料已清除",
+    "description": "統計清除成功訊息"
+  },
+  "msgConfigSaved": {
+    "message": "設定已儲存",
+    "description": "Config saved message"
+  },
+  "msgUsedByApis": {
+    "message": "被 $1 個 API 使用",
+    "description": "Usage count message"
+  },
+  "msgNotUsed": {
+    "message": "未使用",
+    "description": "Not used message"
+  },
+  "msgEnabled": {
+    "message": "已啟用",
+    "description": "Enabled status"
+  },
+  "msgDisabled": {
+    "message": "已停用",
+    "description": "Disabled status"
+  },
+  "msgEditConfig": {
+    "message": "編輯設定",
+    "description": "Edit config modal title"
+  },
+  "msgAddConfig": {
+    "message": "新增設定",
+    "description": "Add config modal title"
+  },
+  "msgPleaseEnterNameAndUrl": {
+    "message": "請填寫名稱與 URL",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteConfig": {
+    "message": "確定要刪除這個設定嗎？",
+    "description": "Delete config confirmation"
+  },
+  "msgEditSite": {
+    "message": "編輯網站",
+    "description": "Edit site modal title"
+  },
+  "msgAddSite": {
+    "message": "新增網站",
+    "description": "Add site modal title"
+  },
+  "msgMatchTypeLabel": {
+    "message": "比對方式: $1",
+    "description": "Match type label"
+  },
+  "msgForwardToTargets": {
+    "message": "轉送到: $1 個目標",
+    "description": "Forward targets count"
+  },
+  "msgPleaseEnterNameAndDomain": {
+    "message": "請填寫名稱與網域",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteSite": {
+    "message": "確定要刪除這個網站及其所有 API 設定嗎？",
+    "description": "Delete site confirmation"
+  },
+  "msgPleaseSelectSite": {
+    "message": "請先選擇一個網站",
+    "description": "No site selected error"
+  },
+  "msgEditApi": {
+    "message": "編輯 API",
+    "description": "Edit API modal title"
+  },
+  "msgAddApi": {
+    "message": "新增 API",
+    "description": "Add API modal title"
+  },
+  "msgTempConfig": {
+    "message": "臨時設定",
+    "description": "Temporary config label"
+  },
+  "msgSaved": {
+    "message": "已儲存",
+    "description": "Saved label"
+  },
+  "msgConfigDeleted": {
+    "message": "設定已刪除",
+    "description": "Config deleted label"
+  },
+  "msgPleaseEnterNameAndRule": {
+    "message": "請填寫名稱與比對規則",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteApi": {
+    "message": "確定要刪除這個 API 設定嗎？",
+    "description": "Delete API confirmation"
+  },
+  "msgNoSavedConfigs": {
+    "message": "尚未儲存任何設定，請先切換到「快速設定」模式",
+    "description": "No saved configs message"
+  },
+  "msgNoHeaders": {
+    "message": "無",
+    "description": "No headers"
+  },
+  "msgUsageInfo": {
+    "message": "使用情況:",
+    "description": "Usage info label"
+  },
+  "msgPleaseEnterWebhookUrl": {
+    "message": "請填寫 Webhook URL",
+    "description": "Validation error"
+  },
+  "msgDuplicateFound": {
+    "message": "發現已存在相同 URL 與請求標頭的設定：",
+    "description": "Duplicate webhook found"
+  },
+  "msgUseExistingOrNew": {
+    "message": "點擊「確定」使用現有設定，點擊「取消」建立新的臨時設定",
+    "description": "Duplicate webhook prompt"
+  },
+  "msgPleaseEnterConfigName": {
+    "message": "請填寫設定名稱",
+    "description": "Validation error"
+  },
+  "msgConfigSavedToLibrary": {
+    "message": "設定「$1」已儲存到設定庫",
+    "description": "Config saved to library message"
+  },
+  "msgPleaseSelectConfig": {
+    "message": "請選擇一個設定",
+    "description": "No config selected error"
+  },
+  "msgConfigAlreadyAdded": {
+    "message": "此設定已新增過",
+    "description": "Config already added error"
+  },
+  "msgConfirmClearAllStats": {
+    "message": "確定要清除所有統計資料嗎？",
+    "description": "Clear all stats confirmation"
+  },
+  "msgStatisticsCleared": {
+    "message": "統計資料已清除",
+    "description": "Statistics cleared message"
+  },
+  "msgUsageWarning": {
+    "message": "此設定被 $1 個 API 使用，修改後將影響所有這些 API。",
+    "description": "Usage warning message"
+  },
+  "msgUsageDetails": {
+    "message": "使用情況：",
+    "description": "Usage details label"
+  },
+  "msgConfirmModify": {
+    "message": "確定要繼續修改嗎？",
+    "description": "Confirm modify message"
+  },
+  "msgConfirmDelete": {
+    "message": "確定要刪除嗎？使用此設定的 API 將無法轉送資料。",
+    "description": "Confirm delete message"
+  },
+  "msgNoSites": {
+    "message": "尚無監聽網站，點擊上方按鈕新增",
+    "description": "No sites message"
+  },
+  "msgApiCount": {
+    "message": "個 API",
+    "description": "API count label"
+  },
+  "msgNoApis": {
+    "message": "尚無 API，點擊下方按鈕新增",
+    "description": "No APIs message"
+  },
+  "msgNoTargets": {
+    "message": "尚無轉送目標，點擊下方按鈕新增",
+    "description": "No targets message"
+  },
+  "msgInvalidConfig": {
+    "message": "（無效設定）",
+    "description": "Invalid config label"
+  },
+  "btnRemove": {
+    "message": "移除",
+    "description": "Remove button"
+  },
+  "msgNoSavedWebhooks": {
+    "message": "尚無已儲存的設定",
+    "description": "No saved webhooks"
+  },
+  "msgUseExistingPrompt": {
+    "message": "是否直接使用現有設定「$1」？",
+    "description": "Use existing webhook prompt"
+  },
+  "deliveryLogsTitle": {
+    "message": "最近投遞記錄",
+    "description": "Delivery logs section title"
+  },
+  "logTime": {
+    "message": "時間",
+    "description": "Log time header"
+  },
+  "logTarget": {
+    "message": "目標 Webhook",
+    "description": "Log target header"
+  },
+  "logStatus": {
+    "message": "狀態",
+    "description": "Log status header"
+  },
+  "logDuration": {
+    "message": "耗時",
+    "description": "Log duration header"
+  },
+  "logSource": {
+    "message": "來源 API",
+    "description": "Log source header"
+  },
+  "msgTestSuccess": {
+    "message": "連線成功！狀態碼：$1",
+    "description": "Test success message"
+  },
+  "msgTestFailed": {
+    "message": "連線失敗：$1",
+    "description": "Test failed message"
+  },
+  "msgLogsCleared": {
+    "message": "記錄已清除",
+    "description": "Logs cleared message"
+  },
+  "btnClearLogs": {
+    "message": "清除記錄",
+    "description": "Clear logs button"
+  },
+  "noLogs": {
+    "message": "尚無投遞記錄",
+    "description": "No logs message"
+  },
+  "btnClear": {
+    "message": "清除",
+    "description": "Clear button"
+  },
+  "btnConfirm": {
+    "message": "確定",
+    "description": "Confirm button"
+  },
+  "msgConfirmOperation": {
+    "message": "確認操作",
+    "description": "Confirm operation"
+  },
+  "msgDeleteConfig": {
+    "message": "刪除設定",
+    "description": "Delete configuration"
+  },
+  "msgDeleteSite": {
+    "message": "刪除網站",
+    "description": "Delete site"
+  },
+  "msgDeleteApi": {
+    "message": "刪除 API",
+    "description": "Delete API"
+  },
+  "msgDuplicateConfig": {
+    "message": "發現重複設定",
+    "description": "Duplicate configuration found"
+  },
+  "msgUseExisting": {
+    "message": "使用現有設定",
+    "description": "Use existing configuration"
+  },
+  "msgCreateNew": {
+    "message": "建立新設定",
+    "description": "Create new configuration"
+  },
+  "msgClearStats": {
+    "message": "清除統計",
+    "description": "Clear statistics"
+  },
+  "msgClearLogs": {
+    "message": "清除記錄",
+    "description": "Clear logs"
+  },
+  "msgConfirmClearAllLogs": {
+    "message": "確定要清除所有記錄嗎？",
+    "description": "Confirm clear all logs"
+  },
+  "domainValidationError": {
+    "message": "網域格式無效，請輸入有效的網域（例如：example.com）",
+    "description": "Domain validation error message"
+  },
+  "msgConfirmCloseWithoutSaving": {
+    "message": "確認關閉",
+    "description": "Confirm close without saving title"
+  },
+  "msgUnsavedChangesWillBeLost": {
+    "message": "您有尚未儲存的變更，關閉後將遺失所有修改內容。確定要關閉嗎？",
+    "description": "Unsaved changes warning message"
+  },
+  "btnDiscard": {
+    "message": "放棄變更",
+    "description": "Discard changes button"
+  },
+  "btnExport": {
+    "message": "匯出",
+    "description": "Export configuration button"
+  },
+  "btnImport": {
+    "message": "匯入",
+    "description": "Import configuration button"
+  },
+  "msgExportSuccess": {
+    "message": "設定匯出成功",
+    "description": "Export success message"
+  },
+  "msgExportFailed": {
+    "message": "匯出失敗：{0}",
+    "description": "Export failed message"
+  },
+  "msgImportConfig": {
+    "message": "匯入設定",
+    "description": "Import configuration title"
+  },
+  "msgConfirmImport": {
+    "message": "這將取代您目前的所有設定，包括網站與 Webhook。確定要繼續嗎？",
+    "description": "Confirm import message"
+  },
+  "msgImportSuccess": {
+    "message": "設定匯入成功，頁面即將重新整理...",
+    "description": "Import success message"
+  },
+  "msgImportFailed": {
+    "message": "匯入失敗：{0}",
+    "description": "Import failed message"
+  },
+  "msgInvalidURL": {
+    "message": "無效的 URL",
+    "description": "Invalid URL error"
+  },
+  "msgURLRequired": {
+    "message": "URL 不能為空",
+    "description": "URL required error"
+  },
+  "msgInvalidProtocol": {
+    "message": "僅允許使用 HTTP 與 HTTPS 通訊協定",
+    "description": "Invalid protocol error"
+  },
+  "msgLocalhostWarning": {
+    "message": "警告：使用本機位址（僅限開發環境）",
+    "description": "Localhost warning"
+  },
+  "msgMalformedURL": {
+    "message": "URL 格式錯誤",
+    "description": "Malformed URL error"
+  },
+  "msgHeadersNotObject": {
+    "message": "Headers 必須是 JSON 物件",
+    "description": "Headers not object error"
+  },
+  "msgInvalidHeaderName": {
+    "message": "無效的 Header 名稱",
+    "description": "Invalid header name error"
+  },
+  "msgInvalidHeaderValue": {
+    "message": "Header 值無效",
+    "description": "Invalid header value error"
+  },
+  "msgDangerousHeader": {
+    "message": "基於安全理由，不允許使用此 Header",
+    "description": "Dangerous header error"
+  },
+  "msgInvalidJSON": {
+    "message": "JSON 格式錯誤",
+    "description": "Invalid JSON error"
+  },
+  "advancedFilters": {
+    "message": "進階篩選",
+    "description": "Advanced filters section title"
+  },
+  "httpMethodFilter": {
+    "message": "HTTP 方法篩選",
+    "description": "HTTP method filter label"
+  },
+  "httpMethodFilterHint": {
+    "message": "僅擷取選取方法的請求（留空則擷取所有方法）",
+    "description": "HTTP method filter hint"
+  },
+  "statusCodeFilter": {
+    "message": "狀態碼篩選",
+    "description": "Status code filter label"
+  },
+  "statusCodeFilterHint": {
+    "message": "僅擷取選取狀態碼的回應（留空則擷取所有狀態碼）",
+    "description": "Status code filter hint"
+  },
+  "extraParams": {
+    "message": "額外參數（選填）",
+    "description": "Extra parameters section label"
+  },
+  "extraParamsHint": {
+    "message": "扁平 JSON 鍵值對，會被附加到 Webhook URL 的查詢字串上。留空則不啟用。範例：{\"orgCode\":\"0101041\",\"supplierCode\":\"FAW_VW\"}",
+    "description": "Extra parameters hint"
+  },
+  "extraParamsPlaceholder": {
+    "message": "{ \"orgCode\": \"0101041\", \"supplierCode\": \"FAW_VW\" }",
+    "description": "Extra parameters placeholder"
+  },
+  "extraParamsInvalidJson": {
+    "message": "額外參數格式錯誤：請填寫扁平 JSON 物件，值只能是字串/數字/布林",
+    "description": "Extra parameters invalid JSON error"
+  },
+  "enableStatusFilter": {
+    "message": "啟用狀態碼篩選",
+    "description": "Enable status filter checkbox"
+  },
+  "statusRangeAll": {
+    "message": "全部",
+    "description": "All status codes"
+  },
+  "statusRange2xx": {
+    "message": "2xx 成功",
+    "description": "2xx status range"
+  },
+  "statusRange3xx": {
+    "message": "3xx 重新導向",
+    "description": "3xx status range"
+  },
+  "statusRange4xx": {
+    "message": "4xx 用戶端錯誤",
+    "description": "4xx status range"
+  },
+  "statusRange5xx": {
+    "message": "5xx 伺服器錯誤",
+    "description": "5xx status range"
+  },
+  "rateLimit": {
+    "message": "速率限制",
+    "description": "Rate limiting section title"
+  },
+  "enableRateLimit": {
+    "message": "啟用速率限制",
+    "description": "Enable rate limit checkbox"
+  },
+  "rateLimitMaxRequests": {
+    "message": "最大請求數",
+    "description": "Rate limit max requests label"
+  },
+  "rateLimitWindow": {
+    "message": "時間區間（毫秒）",
+    "description": "Rate limit window label"
+  },
+  "rateLimitHint": {
+    "message": "限制 webhook 請求頻率以防止過載（例如：60000 毫秒內最多 100 個請求 = 1 分鐘）",
+    "description": "Rate limit hint"
+  },
+  "batchMode": {
+    "message": "批次處理模式",
+    "description": "Batch mode section title"
+  },
+  "enableBatchMode": {
+    "message": "啟用批次處理模式",
+    "description": "Enable batch mode checkbox"
+  },
+  "batchMaxSize": {
+    "message": "最大批次大小",
+    "description": "Batch max size label"
+  },
+  "batchMaxWait": {
+    "message": "最大等待時間（毫秒）",
+    "description": "Batch max wait label"
+  },
+  "batchModeHint": {
+    "message": "將 API 呼叫排入佇列並批次送出，以減少網路開銷",
+    "description": "Batch mode hint"
+  },
+  "batchModeWarning": {
+    "message": "批次送出時使用統一結構：{ source, batchSize, capturedAt, items: [...] }",
+    "description": "Batch mode warning"
+  },
+  "permAllAuthorized": {
+    "message": "所有已設定的網站與 Webhook 皆已授權",
+    "description": "Permission status when nothing is missing"
+  },
+  "permDialogTitle": {
+    "message": "授權存取",
+    "description": "Permission dialog title"
+  },
+  "permDialogMessage": {
+    "message": "以下網域需要授權，確認後將在同一個對話方塊中一併請求。",
+    "description": "Permission dialog message"
+  },
+  "permConfirm": {
+    "message": "開始授權",
+    "description": "Permission dialog confirm button"
+  },
+  "permGranted": {
+    "message": "已授權",
+    "description": "Prefix shown after a successful permission request"
+  },
+  "permDenied": {
+    "message": "已取消授權",
+    "description": "Prefix shown when the user declines"
+  },
+  "permFailed": {
+    "message": "授權失敗",
+    "description": "Prefix shown when the request throws"
+  },
+  "permSaveNeedsPermission": {
+    "message": "設定已儲存，但以下網域尚未授權",
+    "description": "Shown after saving while host permissions are missing"
+  },
+  "permKindSite": {
+    "message": "被監控網站",
+    "description": "Permission kind label"
+  },
+  "permKindWebhook": {
+    "message": "Webhook 端點",
+    "description": "Permission kind label"
+  },
+  "tabPermissions": {
+    "message": "權限管理",
+    "description": "Permissions tab label"
+  },
+  "permSectionTitle": {
+    "message": "權限管理",
+    "description": "Permissions section heading"
+  },
+  "permGrantButton": {
+    "message": "授權新網站",
+    "description": "Button that starts the permission flow"
+  },
+  "permRefreshButton": {
+    "message": "重新整理清單",
+    "description": "Button that reloads the granted permissions list"
+  },
+  "permDescription": {
+    "message": "這裡列出擴充功能可能存取的網域。你可以個別撤銷任一項，包括刪除設定後仍保留的權限。",
+    "description": "Explanation shown above the permissions list"
+  },
+  "permEmptyState": {
+    "message": "尚無授權的網站權限",
+    "description": "Empty state of the permissions list"
+  },
+  "permConfiguredBadge": {
+    "message": "已設定",
+    "description": "Badge: this host belongs to a configured site"
+  },
+  "permUnconfiguredBadge": {
+    "message": "未設定",
+    "description": "Badge: permission kept but no site uses it"
+  },
+  "permGrantedPatterns": {
+    "message": "已授權存取模式",
+    "description": "Prefix before the match patterns of a granted permission"
+  },
+  "permRevokeButton": {
+    "message": "撤銷授權",
+    "description": "Revoke permission button"
+  },
+  "permLoadFailed": {
+    "message": "載入權限清單失敗",
+    "description": "Error prefix when the permissions list cannot be loaded"
+  },
+  "permRevokeTitle": {
+    "message": "撤銷授權",
+    "description": "Revoke confirmation dialog title"
+  },
+  "permRevokeMessage": {
+    "message": "確定要撤銷 $DOMAIN$ 的存取權限嗎？\n\n撤銷後將無法監聽該網站的 API。",
+    "description": "Revoke confirmation dialog message",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "permRevokeConfirm": {
+    "message": "確定撤銷",
+    "description": "Revoke confirmation button"
+  },
+  "permRevoked": {
+    "message": "已撤銷授權",
+    "description": "Success prefix after revoking a permission"
+  },
+  "permRevokeFailed": {
+    "message": "撤銷授權失敗",
+    "description": "Prefix when chrome.permissions.remove returns false"
+  },
+  "permRevokeError": {
+    "message": "撤銷授權發生錯誤",
+    "description": "Prefix when revoking throws"
+  },
+  "msgClearStatsFailed": {
+    "message": "清除統計失敗",
+    "description": "Popup error when clearing statistics fails"
+  },
+  "loading": {
+    "message": "載入中...",
+    "description": "Generic loading placeholder"
+  },
+  "webhookUrlLabel": {
+    "message": "URL：",
+    "description": "Webhook URL field label"
+  },
+  "advancedFeatures": {
+    "message": "🚀 進階功能",
+    "description": "Collapsible advanced options summary"
+  },
+  "msgApiNotFound": {
+    "message": "找不到該 API",
+    "description": "Error shown when the edited API cannot be located"
+  }
+}

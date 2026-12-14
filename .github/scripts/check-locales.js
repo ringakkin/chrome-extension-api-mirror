@@ -7,54 +7,80 @@ const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const problems = [];
 
-const en = JSON.parse(read('_locales/en/messages.json'));
-const zh = JSON.parse(read('_locales/zh_CN/messages.json'));
+// Every locale that ships a catalog is checked, so adding a language needs no
+// change here.
+const localesDir = path.join(root, '_locales');
+const locales = fs
+    .readdirSync(localesDir)
+    .filter((name) => fs.existsSync(path.join(localesDir, name, 'messages.json')))
+    .sort();
 
-// 1) en and zh must define exactly the same keys
-for (const key of Object.keys(en)) {
-    if (!zh[key]) problems.push(`_locales/zh_CN/messages.json is missing key: ${key}`);
+const catalogs = {};
+for (const locale of locales) {
+    catalogs[locale] = JSON.parse(read(`_locales/${locale}/messages.json`));
 }
-for (const key of Object.keys(zh)) {
-    if (!en[key]) problems.push(`_locales/en/messages.json is missing key: ${key}`);
+
+const en = catalogs.en;
+if (!en) {
+    console.error('_locales/en/messages.json is required as the fallback catalog');
+    process.exit(1);
+}
+
+// 1) every locale must define exactly the same keys as en
+for (const locale of locales) {
+    if (locale === 'en') continue;
+    for (const key of Object.keys(en)) {
+        if (!catalogs[locale][key]) {
+            problems.push(`_locales/${locale}/messages.json is missing key: ${key}`);
+        }
+    }
+    for (const key of Object.keys(catalogs[locale])) {
+        if (!en[key]) {
+            problems.push(`_locales/${locale}/messages.json has an unknown key: ${key}`);
+        }
+    }
 }
 
 // 2) placeholder declarations must be well formed ($1..$9 with a matching $NAME$)
-for (const [file, catalog] of [['en', en], ['zh_CN', zh]]) {
-    for (const [key, entry] of Object.entries(catalog)) {
+for (const locale of locales) {
+    for (const [key, entry] of Object.entries(catalogs[locale])) {
         const used = [...String(entry.message).matchAll(/\$([A-Za-z0-9_@]+)\$/g)]
             .map((m) => m[1].toLowerCase());
         const declared = Object.keys(entry.placeholders || {});
         for (const name of used) {
             if (!declared.includes(name)) {
-                problems.push(`${file}:${key} uses $${name}$ but declares no such placeholder`);
+                problems.push(`${locale}:${key} uses $${name}$ but declares no such placeholder`);
             }
         }
         for (const name of declared) {
             if (!/^\$[1-9]$/.test(entry.placeholders[name].content)) {
-                problems.push(`${file}:${key} placeholder "${name}" must be "$1".."$9"`);
+                problems.push(`${locale}:${key} placeholder "${name}" must be "$1".."$9"`);
             }
+        }
+        if (!String(entry.message).trim()) {
+            problems.push(`${locale}:${key} has an empty message`);
         }
     }
 }
 
-// 3) every translation key referenced by the pages must exist
+// 3) every translation key referenced by the pages must exist in every locale
+const referenced = new Set();
 for (const file of ['config/config.html', 'popup/popup.html']) {
     const src = read(file);
     for (const m of src.matchAll(/data-i18n[a-z-]*\s*=\s*"([^"]+)"/g)) {
-        const key = m[1];
-        if (!en[key] || !zh[key]) {
-            problems.push(`${file} references unknown key: ${key}`);
-        }
+        referenced.add(m[1]);
     }
 }
-
-// 4) every i18n.t('...') call in the scripts must exist
 for (const file of ['config/config.js', 'popup/popup.js']) {
     const src = read(file);
     for (const m of src.matchAll(/i18n\.t\(\s*'([^']+)'/g)) {
-        const key = m[1];
-        if (!en[key] || !zh[key]) {
-            problems.push(`${file} references unknown key: ${key}`);
+        referenced.add(m[1]);
+    }
+}
+for (const key of referenced) {
+    for (const locale of locales) {
+        if (!catalogs[locale][key]) {
+            problems.push(`${locale} is missing a key referenced by the pages: ${key}`);
         }
     }
 }
@@ -65,4 +91,7 @@ if (problems.length > 0) {
     process.exit(1);
 }
 
-console.log(`i18n OK (${Object.keys(en).length} keys, en/zh parity, HTML and JS references resolved)`);
+console.log(
+    `i18n OK (${Object.keys(en).length} keys, ${locales.join('/')} parity, ` +
+    `${referenced.size} referenced keys resolved in every locale)`
+);

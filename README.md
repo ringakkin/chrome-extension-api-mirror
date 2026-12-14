@@ -219,7 +219,7 @@ Please do not open a public issue for vulnerabilities. Use GitHub's private vuln
 ### Enhancement Principles (P2)
 
 **8. User Experience**
-- Bilingual support: Full English and Chinese internationalization
+- Trilingual support: Full English, Simplified Chinese and Traditional Chinese internationalization
 - Visual statistics: Real-time capture and forwarding status
 - Instant updates: Auto-reload tabs after configuration changes
 - Error feedback: Detailed logs and success/failure indicators
@@ -519,7 +519,8 @@ Result: Build dashboards from captured API data
 │   └── popup.css             # Popup styles
 ├── _locales/
 │   ├── en/messages.json      # English translations
-│   └── zh_CN/messages.json   # Chinese translations
+│   ├── zh_CN/messages.json   # Simplified Chinese translations
+│   └── zh_TW/messages.json   # Traditional Chinese translations
 ├── tests/                    # Zero-dependency behaviour tests
 ├── .github/                  # CI workflow + locale consistency check
 └── logo/                     # Extension icons

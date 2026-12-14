@@ -4,6 +4,7 @@
     "description": "__MSG_extDescription__",
     "default_locale": "en",
     "version": "2.0.25",
+    "minimum_chrome_version": "111",
     "homepage_url": "https://github.com/ringakkin/chrome-extension-api-mirror",
     "short_name": "API Mirror",
     "icons": {

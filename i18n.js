@@ -75,15 +75,6 @@ const i18n = {
      */
     getLanguage() {
         return chrome.i18n.getUILanguage();
-    },
-
-    /**
-     * Check if current environment is Chinese
-     * @returns {boolean}
-     */
-    isChinese() {
-        const lang = this.getLanguage();
-        return lang.startsWith('zh');
     }
 };
 

@@ -115,16 +115,6 @@
     "message": "例如：生产服务器",
     "description": "Webhook 名称占位符"
   },
-  "usageCount": {
-    "message": "使用次数：$COUNT$ 次",
-    "description": "Webhook 使用次数",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
   "monitoringStats": {
     "message": "监听统计",
     "description": "监听统计区块标题"

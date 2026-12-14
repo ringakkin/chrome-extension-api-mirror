@@ -888,9 +888,7 @@ async function registerContentScriptsForSite(site) {
             allFrames: false
         }]);
         
-        if (!PRODUCTION_MODE) {
-            console.log(`[API Mirror] ✅ Registered content scripts for: ${site.name} (${domain})`);
-        }
+        debugLog(`✅ Registered content scripts for: ${site.name} (${domain})`);
         
     } catch (error) {
         console.error(`[API Mirror] ❌ Failed to register content scripts for ${site.domain}:`, error);
@@ -932,9 +930,7 @@ async function registerAllContentScripts() {
             }
         }
         
-        if (!PRODUCTION_MODE) {
-            console.log(`[API Mirror] 🚀 Registered content scripts for ${registeredCount} site(s)`);
-        }
+        debugLog(`🚀 Registered content scripts for ${registeredCount} site(s)`);
         
     } catch (error) {
         console.error('[API Mirror] Error registering content scripts:', error);
@@ -984,9 +980,7 @@ async function reloadTabsForDomain(domain) {
             
             await Promise.allSettled(reloadPromises);
             
-            if (!PRODUCTION_MODE) {
-                console.log(`[API Mirror] ♻️ Reloaded ${tabs.length} tab(s) for: ${cleanDomain}`);
-            }
+            debugLog(`♻️ Reloaded ${tabs.length} tab(s) for: ${cleanDomain}`);
         }
         
     } catch (error) {

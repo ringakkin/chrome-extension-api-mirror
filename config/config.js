@@ -91,12 +91,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initializeTabs();
     initializeEventListeners();
     renderAll();
-    
-    // Debug: Check initial tab states
-    console.log('[Config] Initial tab states:');
-    document.querySelectorAll('.tab-content').forEach(tab => {
-        console.log(`  ${tab.id}: active=${tab.classList.contains('active')}, display=${getComputedStyle(tab).display}`);
-    });
 });
 
 // Load configuration (compatible with V1 and V2 formats)
@@ -150,7 +144,7 @@ async function saveConfig(showToast = true) {
             return;
         }
         
-        console.log('[Config] Response from service worker:', response);
+        debugLog('Response from service worker:', response);
         
         if (showToast) {
             showMessage(i18n.t('msgConfigSaved'), 'success');
@@ -467,8 +461,7 @@ function checkDuplicateWebhook(url, headers) {
     if (existing) {
         return {
             isDuplicate: true,
-            webhook: existing,
-            suggestion: `Same configuration "${existing.name}" already exists, recommend using reference for unified management`
+            webhook: existing
         };
     }
     
@@ -618,7 +611,7 @@ function initializeTabs() {
             e.stopPropagation();
             
             const tabId = btn.getAttribute('data-tab');
-            console.log(`[Config] Switching to tab: ${tabId}`);
+            debugLog(`Switching to tab: ${tabId}`);
             
             // Remove all active states from buttons
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -636,13 +629,6 @@ function initializeTabs() {
             if (targetTab) {
                 targetTab.classList.add('active');
             }
-            
-            // Debug: Check tab states after switch
-            console.log('[Config] Tab states after switch:');
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                const style = getComputedStyle(tab);
-                console.log(`  ${tab.id}: active=${tab.classList.contains('active')}, display=${style.display}`);
-            });
             
             // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });

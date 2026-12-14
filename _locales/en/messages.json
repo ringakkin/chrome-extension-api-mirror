@@ -115,16 +115,6 @@
     "message": "e.g., Production Server",
     "description": "Webhook name placeholder"
   },
-  "usageCount": {
-    "message": "Usage: $COUNT$ times",
-    "description": "Webhook usage count",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
   "monitoringStats": {
     "message": "Monitoring Statistics",
     "description": "Monitoring statistics section title"

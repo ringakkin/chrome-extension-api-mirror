@@ -498,12 +498,18 @@ function validateWebhookURL(url) {
         const hostname = urlObj.hostname.toLowerCase();
         
         // Allow localhost only for development
-        const isLocalhost = hostname === 'localhost' || 
-                           hostname === '127.0.0.1' || 
-                           hostname.startsWith('192.168.') ||
-                           hostname.startsWith('10.') ||
-                           hostname.startsWith('172.16.') ||
-                           hostname === '[::1]';
+        // RFC1918 IPv4 ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
+        // Matched on four octets so hostnames like "10.example.com" are not flagged.
+        const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
+        const isPrivateIPv4 = Boolean(ipv4) && (
+            ipv4[1] === '10' ||
+            (ipv4[1] === '192' && ipv4[2] === '168') ||
+            (ipv4[1] === '172' && Number(ipv4[2]) >= 16 && Number(ipv4[2]) <= 31)
+        );
+        const isLocalhost = hostname === 'localhost' ||
+                           hostname === '127.0.0.1' ||
+                           hostname === '[::1]' ||
+                           isPrivateIPv4;
         
         // Warn about localhost (but don't block for development)
         if (isLocalhost) {

@@ -225,6 +225,15 @@ Add `batchMode` object to your webhook configuration:
 - Batch is sent when **maxSize** is reached OR **maxWaitMs** time elapses
 - Webhook receives special header: `X-API-Mirror-Batch: true`
 - Each item in batch has same structure as single-request payload
+- **Survives worker restarts:** the pending queue is mirrored to `chrome.storage.local`
+  as it fills, so a suspended or recycled service worker does not lose the items.
+  On the next start the queue is restored and flushed with the remaining wait time
+- **Retries:** network failures and timeouts re-queue the items up to 2 times, 3 seconds
+  apart. The retry queue is capped at 20 items — the oldest are dropped first
+- **Delivery is at-least-once:** a crash between a successful send and the queue cleanup
+  can re-send that batch, so make your receiver idempotent if duplicates matter
+- **Persistence cap:** queues larger than 2 MB are kept in memory only, so that a very
+  large payload cannot exhaust the storage quota used by your configuration
 
 ### Examples:
 

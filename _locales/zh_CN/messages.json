@@ -135,10 +135,6 @@
     "message": "全部",
     "description": "Period tab: all time"
   },
-  "enabledCount": {
-    "message": "已启用",
-    "description": "已启用数量标签"
-  },
   "clearStatsBtn": {
     "message": "清空统计",
     "description": "清空统计按钮"
@@ -701,10 +697,6 @@
     "message": "仅捕获选中方法的请求（留空则捕获所有方法）",
     "description": "HTTP method filter hint"
   },
-  "statusCodeFilter": {
-    "message": "状态码过滤",
-    "description": "Status code filter label"
-  },
   "statusCodeFilterHint": {
     "message": "仅捕获选中状态码的响应（留空则捕获所有状态码）",
     "description": "Status code filter hint"
@@ -749,10 +741,6 @@
     "message": "5xx 服务器错误",
     "description": "5xx status range"
   },
-  "rateLimit": {
-    "message": "速率限制",
-    "description": "Rate limiting section title"
-  },
   "enableRateLimit": {
     "message": "启用速率限制",
     "description": "Enable rate limit checkbox"
@@ -768,10 +756,6 @@
   "rateLimitHint": {
     "message": "限制 webhook 请求频率防止过载（例如：60000毫秒内最多100个请求 = 1分钟）",
     "description": "Rate limit hint"
-  },
-  "batchMode": {
-    "message": "批处理模式",
-    "description": "Batch mode section title"
   },
   "enableBatchMode": {
     "message": "启用批处理模式",

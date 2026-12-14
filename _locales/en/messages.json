@@ -135,10 +135,6 @@
     "message": "All time",
     "description": "Period tab: all time"
   },
-  "enabledCount": {
-    "message": "Enabled",
-    "description": "Enabled count label"
-  },
   "clearStatsBtn": {
     "message": "Clear Statistics",
     "description": "Button to clear statistics"
@@ -701,10 +697,6 @@
     "message": "Only capture requests with selected methods (leave empty to capture all)",
     "description": "HTTP method filter hint"
   },
-  "statusCodeFilter": {
-    "message": "Status Code Filter",
-    "description": "Status code filter label"
-  },
   "statusCodeFilterHint": {
     "message": "Only capture responses with selected status codes (leave empty to capture all)",
     "description": "Status code filter hint"
@@ -749,10 +741,6 @@
     "message": "5xx Server Error",
     "description": "5xx status range"
   },
-  "rateLimit": {
-    "message": "Rate Limiting",
-    "description": "Rate limiting section title"
-  },
   "enableRateLimit": {
     "message": "Enable Rate Limiting",
     "description": "Enable rate limit checkbox"
@@ -768,10 +756,6 @@
   "rateLimitHint": {
     "message": "Limit webhook requests to prevent spamming (e.g., 100 requests per 60000ms = 1 minute)",
     "description": "Rate limit hint"
-  },
-  "batchMode": {
-    "message": "Batch Mode",
-    "description": "Batch mode section title"
   },
   "enableBatchMode": {
     "message": "Enable Batch Mode",

@@ -135,10 +135,6 @@
     "message": "全部",
     "description": "Period tab: all time"
   },
-  "enabledCount": {
-    "message": "已啟用",
-    "description": "已啟用數量標籤"
-  },
   "clearStatsBtn": {
     "message": "清除統計",
     "description": "清除統計按鈕"
@@ -701,10 +697,6 @@
     "message": "僅擷取選取方法的請求（留空則擷取所有方法）",
     "description": "HTTP method filter hint"
   },
-  "statusCodeFilter": {
-    "message": "狀態碼篩選",
-    "description": "Status code filter label"
-  },
   "statusCodeFilterHint": {
     "message": "僅擷取選取狀態碼的回應（留空則擷取所有狀態碼）",
     "description": "Status code filter hint"
@@ -749,10 +741,6 @@
     "message": "5xx 伺服器錯誤",
     "description": "5xx status range"
   },
-  "rateLimit": {
-    "message": "速率限制",
-    "description": "Rate limiting section title"
-  },
   "enableRateLimit": {
     "message": "啟用速率限制",
     "description": "Enable rate limit checkbox"
@@ -768,10 +756,6 @@
   "rateLimitHint": {
     "message": "限制 webhook 請求頻率以防止過載（例如：60000 毫秒內最多 100 個請求 = 1 分鐘）",
     "description": "Rate limit hint"
-  },
-  "batchMode": {
-    "message": "批次處理模式",
-    "description": "Batch mode section title"
   },
   "enableBatchMode": {
     "message": "啟用批次處理模式",

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="popup.css">
+    <title data-i18n="popupTitle">API Mirror</title>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <div class="logo-icon-bg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 3v13h-13v-13h13zm-2 2h-9v9h9v-9z"/>
+                    <path d="M5 8v13h13" style="opacity: 0.5"/>
+                </svg>
+            </div>
+            <span class="app-brand">API <span style="color: #2563eb">Mirror</span></span>
+        </h1>
+        
+        <!-- Status display -->
+        <div class="status-section">
+            <div class="status-item">
+                <span class="label" data-i18n="monitorStatus">Monitor Status:</span>
+                <span id="monitorStatus" class="status-badge" data-i18n="loading">Loading...</span>
+            </div>
+            <div class="status-item">
+                <span class="label" data-i18n="capturedLabel">Captured:</span>
+                <span id="captureCount" class="count-badge">0</span>
+                <span class="label" data-i18n="timesLabel">times</span>
+            </div>
+        </div>
+        
+        <!-- Quick actions -->
+        <div class="quick-actions">
+            <button id="openConfigBtn" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span data-i18n="openConfigBtn">Open Configuration</span>
+            </button>
+        </div>
+        
+        <!-- Monitoring statistics -->
+        <div class="data-section">
+            <div class="section-header">
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span data-i18n="monitoringStats">Monitoring Statistics</span>
+                </h3>
+                <button id="clearDataBtn" class="btn-small btn-danger" style="display: flex; align-items: center; gap: 4px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span data-i18n="clearBtn">Clear</span>
+                </button>
+            </div>
+            <div id="periodTabs" class="period-tabs">
+                <button class="period-tab" data-period="today" data-i18n="periodToday">Today</button>
+                <button class="period-tab" data-period="7d" data-i18n="period7d">Last 7 days</button>
+                <button class="period-tab" data-period="30d" data-i18n="period30d">Last 30 days</button>
+                <button class="period-tab active" data-period="all" data-i18n="periodAll">All time</button>
+            </div>
+            <div id="dataList" class="data-list"></div>
+        </div>
+        
+        <!-- Message notification -->
+        <div id="message" class="message hidden"></div>
+    </div>
+    
+    <script src="../i18n.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

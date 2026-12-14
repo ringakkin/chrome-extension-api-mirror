@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# IDE / editor state (machine-specific, never useful to others)
+.idea/
+.vscode/
+*.iml
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs, build output, packaged artifacts
+*.log
+dist/
+build/
+*.zip
+

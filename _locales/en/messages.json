@@ -1,0 +1,940 @@
+{
+  "extName": {
+    "message": "API Mirror",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Mirror API requests from websites you configure to your webhooks - capture complete request/response data without affecting original traffic",
+    "description": "Extension description"
+  },
+  "configPageTitle": {
+    "message": "API Mirror - Configuration",
+    "description": "Configuration page title"
+  },
+  "popupTitle": {
+    "message": "API Mirror",
+    "description": "Popup title"
+  },
+  "tabSites": {
+    "message": "Sites",
+    "description": "Sites management tab"
+  },
+  "tabWebhooks": {
+    "message": "Webhook Library",
+    "description": "Webhook library tab"
+  },
+  "tabStats": {
+    "message": "Statistics",
+    "description": "Statistics tab"
+  },
+  "siteManagement": {
+    "message": "Site Management",
+    "description": "Site management section title"
+  },
+  "addSiteBtn": {
+    "message": "Add Site",
+    "description": "Button to add new site"
+  },
+  "siteName": {
+    "message": "Site Name",
+    "description": "Site name label"
+  },
+  "domainPattern": {
+    "message": "Domain Pattern",
+    "description": "Domain pattern label"
+  },
+  "domainPatternPlaceholder": {
+    "message": "e.g., api.example.com or localhost:3000",
+    "description": "Domain pattern placeholder"
+  },
+  "domainPatternHint": {
+    "message": "Only domain name needed (no https:// or http://)",
+    "description": "Domain pattern hint"
+  },
+  "siteEnabled": {
+    "message": "Enabled",
+    "description": "Site enabled label"
+  },
+  "apiManagement": {
+    "message": "API Management",
+    "description": "API management section title"
+  },
+  "addApiBtn": {
+    "message": "Add API",
+    "description": "Button to add new API"
+  },
+  "apiPattern": {
+    "message": "API Pattern",
+    "description": "API pattern label"
+  },
+  "apiPatternPlaceholder": {
+    "message": "e.g., /api/users/*",
+    "description": "API pattern placeholder"
+  },
+  "webhookMode": {
+    "message": "Webhook Mode",
+    "description": "Webhook mode label"
+  },
+  "inlineMode": {
+    "message": "Inline",
+    "description": "Inline webhook mode"
+  },
+  "referenceMode": {
+    "message": "Reference",
+    "description": "Reference webhook mode"
+  },
+  "webhookUrl": {
+    "message": "Webhook URL",
+    "description": "Webhook URL label"
+  },
+  "customHeaders": {
+    "message": "Custom Headers",
+    "description": "Custom headers label"
+  },
+  "headersLabel": {
+    "message": "Headers",
+    "description": "Headers label"
+  },
+  "selectWebhook": {
+    "message": "Select Webhook",
+    "description": "Select webhook label"
+  },
+  "webhookLibrary": {
+    "message": "Webhook Library",
+    "description": "Webhook library section title"
+  },
+  "addWebhookBtn": {
+    "message": "Add Webhook",
+    "description": "Button to add new webhook"
+  },
+  "webhookName": {
+    "message": "Webhook Name",
+    "description": "Webhook name label"
+  },
+  "webhookNamePlaceholder": {
+    "message": "e.g., Production Server",
+    "description": "Webhook name placeholder"
+  },
+  "usageCount": {
+    "message": "Usage: $COUNT$ times",
+    "description": "Webhook usage count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "monitoringStats": {
+    "message": "Monitoring Statistics",
+    "description": "Monitoring statistics section title"
+  },
+  "periodToday": {
+    "message": "Today",
+    "description": "Period tab: today"
+  },
+  "period7d": {
+    "message": "Last 7 days",
+    "description": "Period tab: last 7 days"
+  },
+  "period30d": {
+    "message": "Last 30 days",
+    "description": "Period tab: last 30 days"
+  },
+  "periodAll": {
+    "message": "All time",
+    "description": "Period tab: all time"
+  },
+  "enabledCount": {
+    "message": "Enabled",
+    "description": "Enabled count label"
+  },
+  "clearStatsBtn": {
+    "message": "Clear Statistics",
+    "description": "Button to clear statistics"
+  },
+  "btnSave": {
+    "message": "Save",
+    "description": "Save button"
+  },
+  "btnCancel": {
+    "message": "Cancel",
+    "description": "Cancel button"
+  },
+  "btnEdit": {
+    "message": "Edit",
+    "description": "Edit button"
+  },
+  "btnDelete": {
+    "message": "Delete",
+    "description": "Delete button"
+  },
+  "btnAddTarget": {
+    "message": "Add Target",
+    "description": "Add target button"
+  },
+  "btnTestConnection": {
+    "message": "Test Connection",
+    "description": "Test connection button"
+  },
+  "monitorStatus": {
+    "message": "Monitor Status:",
+    "description": "Monitor status label"
+  },
+  "openConfigBtn": {
+    "message": "Open Configuration",
+    "description": "Button to open configuration page"
+  },
+  "capturedLabel": {
+    "message": "Captured",
+    "description": "Captured count label"
+  },
+  "timesLabel": {
+    "message": "times",
+    "description": "Times unit"
+  },
+  "clearBtn": {
+    "message": "Clear",
+    "description": "Clear button"
+  },
+  "msgSaveSuccess": {
+    "message": "Saved successfully!",
+    "description": "Save success message"
+  },
+  "msgDeleteSuccess": {
+    "message": "Deleted successfully!",
+    "description": "Delete success message"
+  },
+  "noWebhooksConfigured": {
+    "message": "No webhooks configured",
+    "description": "No webhooks message"
+  },
+  "webhookLibraryHint": {
+    "message": "💡 Tip: Saved webhooks can be reused across multiple APIs for unified management",
+    "description": "Webhook library hint"
+  },
+  "webhookUrlPlaceholder": {
+    "message": "http://localhost:3000/api/webhook",
+    "description": "Webhook URL placeholder"
+  },
+  "headersPlaceholder": {
+    "message": "{\"Authorization\": \"Bearer token123\"}",
+    "description": "Headers placeholder"
+  },
+  "siteNamePlaceholder": {
+    "message": "My Website",
+    "description": "Site name placeholder"
+  },
+  "apiName": {
+    "message": "API Name",
+    "description": "API name label"
+  },
+  "apiNamePlaceholder": {
+    "message": "Order Paged List",
+    "description": "API name placeholder"
+  },
+  "matchType": {
+    "message": "Match Type",
+    "description": "Match type label"
+  },
+  "matchTypeContains": {
+    "message": "Contains",
+    "description": "Contains match type"
+  },
+  "matchTypeExact": {
+    "message": "Exact",
+    "description": "Exact match type"
+  },
+  "matchTypeStartsWith": {
+    "message": "Starts With",
+    "description": "Starts with match type"
+  },
+  "matchTypeRegex": {
+    "message": "Regex",
+    "description": "Regex match type"
+  },
+  "webhookTargetsTitle": {
+    "message": "Webhook Targets",
+    "description": "Webhook targets title"
+  },
+  "multipleTargetsHint": {
+    "message": "(Multiple targets, forward in order)",
+    "description": "Multiple targets hint"
+  },
+  "addWebhookTarget": {
+    "message": "Add Webhook Target",
+    "description": "Add webhook target"
+  },
+  "inlineModeDesc": {
+    "message": "Quick setup - for temporary testing",
+    "description": "Inline mode description"
+  },
+  "referenceModeDesc": {
+    "message": "Use saved webhook from library",
+    "description": "Reference mode description"
+  },
+  "saveToLibrary": {
+    "message": "Save to library for reuse",
+    "description": "Save to library checkbox"
+  },
+  "configName": {
+    "message": "Config Name",
+    "description": "Config name label"
+  },
+  "configNamePlaceholder": {
+    "message": "e.g., Production Main Server",
+    "description": "Config name placeholder"
+  },
+  "manageWebhooksLink": {
+    "message": "Manage saved webhooks →",
+    "description": "Manage webhooks link"
+  },
+  "confirmAddBtn": {
+    "message": "Confirm Add",
+    "description": "Confirm add button"
+  },
+  "statusRunning": {
+    "message": "Running",
+    "description": "Running status"
+  },
+  "statusStopped": {
+    "message": "Stopped",
+    "description": "Stopped status"
+  },
+  "noDataCaptured": {
+    "message": "No data captured yet",
+    "description": "No data message"
+  },
+  "domainApiLabel": {
+    "message": "Domain/API",
+    "description": "Domain/API label"
+  },
+  "countLabel": {
+    "message": "Count",
+    "description": "Count label"
+  },
+  "moreApisNotShown": {
+    "message": "$COUNT$ more APIs not shown",
+    "description": "More APIs message",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmClearStats": {
+    "message": "Are you sure you want to clear all statistics?",
+    "description": "Clear stats confirmation"
+  },
+  "statsClearedSuccess": {
+    "message": "Statistics cleared successfully",
+    "description": "Statistics cleared successfully message"
+  },
+  "msgConfigSaved": {
+    "message": "Configuration saved",
+    "description": "Config saved message"
+  },
+  "msgUsedByApis": {
+    "message": "used by $1 APIs",
+    "description": "Usage count message"
+  },
+  "msgNotUsed": {
+    "message": "Not used",
+    "description": "Not used message"
+  },
+  "msgEnabled": {
+    "message": "Enabled",
+    "description": "Enabled status"
+  },
+  "msgDisabled": {
+    "message": "Disabled",
+    "description": "Disabled status"
+  },
+  "msgEditConfig": {
+    "message": "Edit Configuration",
+    "description": "Edit config modal title"
+  },
+  "msgAddConfig": {
+    "message": "Add Configuration",
+    "description": "Add config modal title"
+  },
+  "msgPleaseEnterNameAndUrl": {
+    "message": "Please enter name and URL",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteConfig": {
+    "message": "Are you sure you want to delete this configuration?",
+    "description": "Delete config confirmation"
+  },
+  "msgEditSite": {
+    "message": "Edit Site",
+    "description": "Edit site modal title"
+  },
+  "msgAddSite": {
+    "message": "Add Site",
+    "description": "Add site modal title"
+  },
+  "msgMatchTypeLabel": {
+    "message": "Match: $1",
+    "description": "Match type label"
+  },
+  "msgForwardToTargets": {
+    "message": "Forward to: $1 targets",
+    "description": "Forward targets count"
+  },
+  "msgPleaseEnterNameAndDomain": {
+    "message": "Please enter name and domain",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteSite": {
+    "message": "Are you sure you want to delete this site and all its API configurations?",
+    "description": "Delete site confirmation"
+  },
+  "msgPleaseSelectSite": {
+    "message": "Please select a site first",
+    "description": "No site selected error"
+  },
+  "msgEditApi": {
+    "message": "Edit API",
+    "description": "Edit API modal title"
+  },
+  "msgAddApi": {
+    "message": "Add API",
+    "description": "Add API modal title"
+  },
+  "msgTempConfig": {
+    "message": "Temporary",
+    "description": "Temporary config label"
+  },
+  "msgSaved": {
+    "message": "Saved",
+    "description": "Saved label"
+  },
+  "msgConfigDeleted": {
+    "message": "Config deleted",
+    "description": "Config deleted label"
+  },
+  "msgPleaseEnterNameAndRule": {
+    "message": "Please enter name and match rule",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteApi": {
+    "message": "Are you sure you want to delete this API configuration?",
+    "description": "Delete API confirmation"
+  },
+  "msgNoSavedConfigs": {
+    "message": "No saved configurations yet. Please switch to \"Quick Configuration\" mode",
+    "description": "No saved configs message"
+  },
+  "msgNoHeaders": {
+    "message": "None",
+    "description": "No headers"
+  },
+  "msgUsageInfo": {
+    "message": "Usage:",
+    "description": "Usage info label"
+  },
+  "msgPleaseEnterWebhookUrl": {
+    "message": "Please enter Webhook URL",
+    "description": "Validation error"
+  },
+  "msgDuplicateFound": {
+    "message": "Found existing configuration with same URL and headers:",
+    "description": "Duplicate webhook found"
+  },
+  "msgUseExistingOrNew": {
+    "message": "Click \"OK\" to use existing configuration, or \"Cancel\" to create a new temporary configuration",
+    "description": "Duplicate webhook prompt"
+  },
+  "msgPleaseEnterConfigName": {
+    "message": "Please enter configuration name",
+    "description": "Validation error"
+  },
+  "msgConfigSavedToLibrary": {
+    "message": "Configuration \"$1\" saved to library",
+    "description": "Config saved to library message"
+  },
+  "msgPleaseSelectConfig": {
+    "message": "Please select a configuration",
+    "description": "No config selected error"
+  },
+  "msgConfigAlreadyAdded": {
+    "message": "This configuration has already been added",
+    "description": "Config already added error"
+  },
+  "msgConfirmClearAllStats": {
+    "message": "Are you sure you want to clear all statistics?",
+    "description": "Clear all stats confirmation"
+  },
+  "msgStatisticsCleared": {
+    "message": "Statistics cleared",
+    "description": "Statistics cleared message"
+  },
+  "msgUsageWarning": {
+    "message": "This configuration is used by $1 APIs. Modifying it will affect all of them.",
+    "description": "Usage warning message"
+  },
+  "msgUsageDetails": {
+    "message": "Usage details:",
+    "description": "Usage details label"
+  },
+  "msgConfirmModify": {
+    "message": "Are you sure you want to continue?",
+    "description": "Confirm modify message"
+  },
+  "msgConfirmDelete": {
+    "message": "Are you sure you want to delete? APIs using this configuration will no longer forward data.",
+    "description": "Confirm delete message"
+  },
+  "msgNoSites": {
+    "message": "No sites yet, click the button above to add",
+    "description": "No sites message"
+  },
+  "msgApiCount": {
+    "message": "APIs",
+    "description": "API count label"
+  },
+  "msgNoApis": {
+    "message": "No APIs yet, click the button below to add",
+    "description": "No APIs message"
+  },
+  "msgNoTargets": {
+    "message": "No forwarding targets yet, click the button below to add",
+    "description": "No targets message"
+  },
+  "msgInvalidConfig": {
+    "message": "(Invalid configuration)",
+    "description": "Invalid config label"
+  },
+  "btnRemove": {
+    "message": "Remove",
+    "description": "Remove button"
+  },
+  "msgNoSavedWebhooks": {
+    "message": "No saved configurations",
+    "description": "No saved webhooks"
+  },
+  "msgUseExistingPrompt": {
+    "message": "Use existing configuration \"$1\"?",
+    "description": "Use existing webhook prompt"
+  },
+  "deliveryLogsTitle": {
+    "message": "Recent Delivery Logs",
+    "description": "Delivery logs section title"
+  },
+  "logTime": {
+    "message": "Time",
+    "description": "Log time header"
+  },
+  "logTarget": {
+    "message": "Target Webhook",
+    "description": "Log target header"
+  },
+  "logStatus": {
+    "message": "Status",
+    "description": "Log status header"
+  },
+  "logDuration": {
+    "message": "Duration",
+    "description": "Log duration header"
+  },
+  "logSource": {
+    "message": "Source API",
+    "description": "Log source header"
+  },
+  "msgTestSuccess": {
+    "message": "Connection successful! Status: $1",
+    "description": "Test success message"
+  },
+  "msgTestFailed": {
+    "message": "Connection failed: $1",
+    "description": "Test failed message"
+  },
+  "msgLogsCleared": {
+    "message": "Logs cleared",
+    "description": "Logs cleared message"
+  },
+  "btnClearLogs": {
+    "message": "Clear Logs",
+    "description": "Clear logs button"
+  },
+  "noLogs": {
+    "message": "No delivery logs yet",
+    "description": "No logs message"
+  },
+  "btnClear": {
+    "message": "Clear",
+    "description": "Clear button"
+  },
+  "btnConfirm": {
+    "message": "Confirm",
+    "description": "Confirm button"
+  },
+  "msgConfirmOperation": {
+    "message": "Confirm Operation",
+    "description": "Confirm operation"
+  },
+  "msgDeleteConfig": {
+    "message": "Delete Configuration",
+    "description": "Delete configuration"
+  },
+  "msgDeleteSite": {
+    "message": "Delete Site",
+    "description": "Delete site"
+  },
+  "msgDeleteApi": {
+    "message": "Delete API",
+    "description": "Delete API"
+  },
+  "msgDuplicateConfig": {
+    "message": "Duplicate Configuration Found",
+    "description": "Duplicate configuration found"
+  },
+  "msgUseExisting": {
+    "message": "Use Existing",
+    "description": "Use existing configuration"
+  },
+  "msgCreateNew": {
+    "message": "Create New",
+    "description": "Create new configuration"
+  },
+  "msgClearStats": {
+    "message": "Clear Statistics",
+    "description": "Clear statistics"
+  },
+  "msgClearLogs": {
+    "message": "Clear Logs",
+    "description": "Clear logs"
+  },
+  "msgConfirmClearAllLogs": {
+    "message": "Are you sure you want to clear all logs?",
+    "description": "Confirm clear all logs"
+  },
+  "domainValidationError": {
+    "message": "Invalid domain format. Please enter a valid domain name (e.g., example.com)",
+    "description": "Domain validation error message"
+  },
+  "msgConfirmCloseWithoutSaving": {
+    "message": "Confirm Close",
+    "description": "Confirm close without saving title"
+  },
+  "msgUnsavedChangesWillBeLost": {
+    "message": "You have unsaved changes. All modifications will be lost if you close. Are you sure you want to close?",
+    "description": "Unsaved changes warning message"
+  },
+  "btnDiscard": {
+    "message": "Discard Changes",
+    "description": "Discard changes button"
+  },
+  "btnExport": {
+    "message": "Export",
+    "description": "Export configuration button"
+  },
+  "btnImport": {
+    "message": "Import",
+    "description": "Import configuration button"
+  },
+  "msgExportSuccess": {
+    "message": "Configuration exported successfully",
+    "description": "Export success message"
+  },
+  "msgExportFailed": {
+    "message": "Export failed: {0}",
+    "description": "Export failed message"
+  },
+  "msgImportConfig": {
+    "message": "Import Configuration",
+    "description": "Import configuration title"
+  },
+  "msgConfirmImport": {
+    "message": "This will replace your current configuration. All existing sites and webhooks will be overwritten. Continue?",
+    "description": "Confirm import message"
+  },
+  "msgImportSuccess": {
+    "message": "Configuration imported successfully. Page will reload...",
+    "description": "Import success message"
+  },
+  "msgImportFailed": {
+    "message": "Import failed: {0}",
+    "description": "Import failed message"
+  },
+  "msgInvalidURL": {
+    "message": "Invalid URL",
+    "description": "Invalid URL error"
+  },
+  "msgURLRequired": {
+    "message": "URL is required",
+    "description": "URL required error"
+  },
+  "msgInvalidProtocol": {
+    "message": "Only HTTP and HTTPS protocols are allowed",
+    "description": "Invalid protocol error"
+  },
+  "msgLocalhostWarning": {
+    "message": "Warning: Using localhost URL (only for development)",
+    "description": "Localhost warning"
+  },
+  "msgMalformedURL": {
+    "message": "Malformed URL",
+    "description": "Malformed URL error"
+  },
+  "msgHeadersNotObject": {
+    "message": "Headers must be a JSON object",
+    "description": "Headers not object error"
+  },
+  "msgInvalidHeaderName": {
+    "message": "Invalid header name",
+    "description": "Invalid header name error"
+  },
+  "msgInvalidHeaderValue": {
+    "message": "Invalid header value",
+    "description": "Invalid header value error"
+  },
+  "msgDangerousHeader": {
+    "message": "This header is not allowed for security reasons",
+    "description": "Dangerous header error"
+  },
+  "msgInvalidJSON": {
+    "message": "Invalid JSON format",
+    "description": "Invalid JSON error"
+  },
+  "advancedFilters": {
+    "message": "Advanced Filters",
+    "description": "Advanced filters section title"
+  },
+  "httpMethodFilter": {
+    "message": "HTTP Method Filter",
+    "description": "HTTP method filter label"
+  },
+  "httpMethodFilterHint": {
+    "message": "Only capture requests with selected methods (leave empty to capture all)",
+    "description": "HTTP method filter hint"
+  },
+  "statusCodeFilter": {
+    "message": "Status Code Filter",
+    "description": "Status code filter label"
+  },
+  "statusCodeFilterHint": {
+    "message": "Only capture responses with selected status codes (leave empty to capture all)",
+    "description": "Status code filter hint"
+  },
+  "extraParams": {
+    "message": "Extra Parameters (optional)",
+    "description": "Extra parameters section label"
+  },
+  "extraParamsHint": {
+    "message": "Flat JSON key/value pairs appended to the webhook URL query string. Leave empty to disable. Example: {\"orgCode\":\"0101041\",\"supplierCode\":\"FAW_VW\"}",
+    "description": "Extra parameters hint"
+  },
+  "extraParamsPlaceholder": {
+    "message": "{ \"orgCode\": \"0101041\", \"supplierCode\": \"FAW_VW\" }",
+    "description": "Extra parameters placeholder"
+  },
+  "extraParamsInvalidJson": {
+    "message": "Invalid extra parameters: must be a flat JSON object with string / number / boolean values",
+    "description": "Extra parameters invalid JSON error"
+  },
+  "enableStatusFilter": {
+    "message": "Enable Status Code Filter",
+    "description": "Enable status filter checkbox"
+  },
+  "statusRangeAll": {
+    "message": "All",
+    "description": "All status codes"
+  },
+  "statusRange2xx": {
+    "message": "2xx Success",
+    "description": "2xx status range"
+  },
+  "statusRange3xx": {
+    "message": "3xx Redirect",
+    "description": "3xx status range"
+  },
+  "statusRange4xx": {
+    "message": "4xx Client Error",
+    "description": "4xx status range"
+  },
+  "statusRange5xx": {
+    "message": "5xx Server Error",
+    "description": "5xx status range"
+  },
+  "rateLimit": {
+    "message": "Rate Limiting",
+    "description": "Rate limiting section title"
+  },
+  "enableRateLimit": {
+    "message": "Enable Rate Limiting",
+    "description": "Enable rate limit checkbox"
+  },
+  "rateLimitMaxRequests": {
+    "message": "Max Requests",
+    "description": "Rate limit max requests label"
+  },
+  "rateLimitWindow": {
+    "message": "Time Window (ms)",
+    "description": "Rate limit window label"
+  },
+  "rateLimitHint": {
+    "message": "Limit webhook requests to prevent spamming (e.g., 100 requests per 60000ms = 1 minute)",
+    "description": "Rate limit hint"
+  },
+  "batchMode": {
+    "message": "Batch Mode",
+    "description": "Batch mode section title"
+  },
+  "enableBatchMode": {
+    "message": "Enable Batch Mode",
+    "description": "Enable batch mode checkbox"
+  },
+  "batchMaxSize": {
+    "message": "Max Batch Size",
+    "description": "Batch max size label"
+  },
+  "batchMaxWait": {
+    "message": "Max Wait Time (ms)",
+    "description": "Batch max wait label"
+  },
+  "batchModeHint": {
+    "message": "Queue API calls and send in batches to reduce network overhead",
+    "description": "Batch mode hint"
+  },
+  "batchModeWarning": {
+    "message": "Batched items are sent as one payload: { source, batchSize, capturedAt, items: [...] }",
+    "description": "Batch mode warning"
+  },
+  "permAllAuthorized": {
+    "message": "All configured sites and webhooks are authorised",
+    "description": "Permission status when nothing is missing"
+  },
+  "permDialogTitle": {
+    "message": "Grant Access",
+    "description": "Permission dialog title"
+  },
+  "permDialogMessage": {
+    "message": "The following hosts need permission. Confirm to request them one by one.",
+    "description": "Permission dialog message"
+  },
+  "permConfirm": {
+    "message": "Grant",
+    "description": "Permission dialog confirm button"
+  },
+  "permGranted": {
+    "message": "Granted",
+    "description": "Prefix shown after a successful permission request"
+  },
+  "permDenied": {
+    "message": "Permission declined",
+    "description": "Prefix shown when the user declines"
+  },
+  "permFailed": {
+    "message": "Permission request failed",
+    "description": "Prefix shown when the request throws"
+  },
+  "permSaveNeedsPermission": {
+    "message": "Configuration saved, but not yet authorised for",
+    "description": "Shown after saving while host permissions are missing"
+  },
+  "permKindSite": {
+    "message": "monitored site",
+    "description": "Permission kind label"
+  },
+  "permKindWebhook": {
+    "message": "webhook endpoint",
+    "description": "Permission kind label"
+  },
+  "tabPermissions": {
+    "message": "Permissions",
+    "description": "Permissions tab label"
+  },
+  "permSectionTitle": {
+    "message": "Permissions",
+    "description": "Permissions section heading"
+  },
+  "permGrantButton": {
+    "message": "Grant Access for Site",
+    "description": "Button that starts the permission flow"
+  },
+  "permRefreshButton": {
+    "message": "Refresh List",
+    "description": "Button that reloads the granted permissions list"
+  },
+  "permDescription": {
+    "message": "Every host this extension may access is listed here. Revoke any of them individually, including permissions left behind by deleted configurations.",
+    "description": "Explanation shown above the permissions list"
+  },
+  "permEmptyState": {
+    "message": "No host permissions granted yet",
+    "description": "Empty state of the permissions list"
+  },
+  "permConfiguredBadge": {
+    "message": "Configured",
+    "description": "Badge: this host belongs to a configured site"
+  },
+  "permUnconfiguredBadge": {
+    "message": "Not configured",
+    "description": "Badge: permission kept but no site uses it"
+  },
+  "permGrantedPatterns": {
+    "message": "Granted patterns",
+    "description": "Prefix before the match patterns of a granted permission"
+  },
+  "permRevokeButton": {
+    "message": "Revoke",
+    "description": "Revoke permission button"
+  },
+  "permLoadFailed": {
+    "message": "Failed to load permissions",
+    "description": "Error prefix when the permissions list cannot be loaded"
+  },
+  "permRevokeTitle": {
+    "message": "Revoke Access",
+    "description": "Revoke confirmation dialog title"
+  },
+  "permRevokeMessage": {
+    "message": "Revoke access to $DOMAIN$?\n\nThe extension will stop monitoring this site.",
+    "description": "Revoke confirmation dialog message",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "permRevokeConfirm": {
+    "message": "Revoke",
+    "description": "Revoke confirmation button"
+  },
+  "permRevoked": {
+    "message": "Revoked access",
+    "description": "Success prefix after revoking a permission"
+  },
+  "permRevokeFailed": {
+    "message": "Could not revoke",
+    "description": "Prefix when chrome.permissions.remove returns false"
+  },
+  "permRevokeError": {
+    "message": "Revoke failed",
+    "description": "Prefix when revoking throws"
+  },
+  "msgClearStatsFailed": {
+    "message": "Failed to clear statistics",
+    "description": "Popup error when clearing statistics fails"
+  },
+  "loading": {
+    "message": "Loading...",
+    "description": "Generic loading placeholder"
+  },
+  "webhookUrlLabel": {
+    "message": "URL:",
+    "description": "Webhook URL field label"
+  },
+  "advancedFeatures": {
+    "message": "🚀 Advanced Features",
+    "description": "Collapsible advanced options summary"
+  },
+  "msgApiNotFound": {
+    "message": "API not found",
+    "description": "Error shown when the edited API cannot be located"
+  }
+}

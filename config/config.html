@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="configPageTitle">API Mirror - Configuration</title>
+    <link rel="stylesheet" href="config.css">
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <div class="logo-icon-bg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 3v13h-13v-13h13zm-2 2h-9v9h9v-9z"/>
+                    <path d="M5 8v13h13" style="opacity: 0.5"/>
+                </svg>
+            </div>
+            <span class="app-brand">API <span style="color: #2563eb">Mirror</span></span>
+            <div style="margin-left: auto; display: flex; gap: 8px;">
+                <button id="exportConfigBtn" class="btn-secondary" style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span data-i18n="btnExport">Export</span>
+                </button>
+                <button id="importConfigBtn" class="btn-secondary" style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-15"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span data-i18n="btnImport">Import</span>
+                </button>
+                <input type="file" id="importFileInput" accept=".json" style="display: none;" />
+            </div>
+        </h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="sites-tab">
+                <span data-i18n="tabSites">Sites</span>
+            </button>
+            <button class="tab-btn" data-tab="webhooks-tab">
+                <span data-i18n="tabWebhooks">Webhook Library</span>
+            </button>
+            <button class="tab-btn" data-tab="permissions-tab">
+                <span data-i18n="tabPermissions">Permissions</span>
+            </button>
+            <button class="tab-btn" data-tab="stats-tab">
+                <span data-i18n="tabStats">Statistics</span>
+            </button>
+        </div>
+        
+        <!-- Site management -->
+        <div class="tab-content active" id="sites-tab">
+            <div class="section-header">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="2" x2="22" y1="12" y2="12"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span data-i18n="siteManagement">Site Management</span>
+                </h2>
+                <button id="addSiteBtn" class="btn-primary" style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span data-i18n="addSiteBtn">Add Site</span>
+                </button>
+            </div>
+            <div id="sitesList" class="list-container"></div>
+        </div>
+        
+        <!-- Webhook library (formerly Webhook management) -->
+        <div class="tab-content" id="webhooks-tab">
+            <div class="section-header">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+                        <line x1="2" x2="2" y1="20" y2="20"/>
+                    </svg>
+                    <span data-i18n="webhookLibrary">Webhook Library</span>
+                </h2>
+                <button id="addWebhookBtn" class="btn-primary" style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span data-i18n="addWebhookBtn">Add Webhook</span>
+                </button>
+            </div>
+            <div class="info-hint">
+                <div style="display: flex; gap: 8px; align-items: flex-start;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" x2="12" y1="16" y2="12"/>
+                        <line x1="12" x2="12.01" y1="8" y2="8"/>
+                    </svg>
+                    <span data-i18n="webhookLibraryHint">Tip: Saved webhooks can be reused across multiple APIs for unified management</span>
+                </div>
+            </div>
+            <div id="webhooksList" class="list-container"></div>
+        </div>
+        
+        <!-- Permissions Management -->
+        <div class="tab-content" id="permissions-tab">
+            <div class="section-header">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span data-i18n="permSectionTitle">Permissions</span>
+                </h2>
+                <div style="display: flex; gap: 10px;">
+                    <button id="grantNewPermissionBtn" class="btn-primary" style="display: flex; align-items: center; gap: 6px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span data-i18n="permGrantButton">Grant Access for Site</span>
+                    </button>
+                    <button id="refreshPermissionsBtn" class="btn-secondary" style="display: flex; align-items: center; gap: 6px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span data-i18n="permRefreshButton">Refresh List</span>
+                    </button>
+                </div>
+            </div>
+            <div class="description" style="margin-bottom: 20px;">
+                <p style="color: #64748b; line-height: 1.6;" data-i18n="permDescription">
+                    Every host this extension may access is listed here. Revoke any of them
+                    individually, including permissions left behind by deleted configurations.
+                </p>
+            </div>
+            <div id="permissionsList" class="site-list">
+                <div style="padding: 40px; text-align: center; color: #94a3b8;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 16px; opacity: 0.5;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <div data-i18n="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Monitoring statistics -->
+        <div class="tab-content" id="stats-tab">
+            <div class="section-header">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span data-i18n="monitoringStats">Monitoring Statistics</span>
+                </h2>
+                <button id="clearStatsBtn" class="btn-danger" style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span data-i18n="clearStatsBtn">Clear Statistics</span>
+                </button>
+            </div>
+            <div id="statsPeriodTabs" class="period-tabs">
+                <button class="period-tab" data-period="today" data-i18n="periodToday">Today</button>
+                <button class="period-tab" data-period="7d" data-i18n="period7d">Last 7 days</button>
+                <button class="period-tab" data-period="30d" data-i18n="period30d">Last 30 days</button>
+                <button class="period-tab active" data-period="all" data-i18n="periodAll">All time</button>
+            </div>
+            <div id="statsContainer" class="stats-container"></div>
+            
+            <div class="section-header" style="margin-top: 32px;">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <span data-i18n="deliveryLogsTitle">Recent Delivery Logs</span>
+                </h2>
+                <button id="clearLogsBtn" class="btn-secondary" style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span data-i18n="btnClearLogs">Clear Logs</span>
+                </button>
+            </div>
+            <div id="logsContainer" class="list-container"></div>
+        </div>
+        
+    <!-- Message notification -->
+    <div id="message" class="message hidden"></div>
+    </div>
+    
+    <!-- Custom Confirm Dialog -->
+    <div id="confirmDialog" class="modal hidden">
+        <div class="modal-content modal-small">
+            <h3 id="confirmDialogTitle" data-i18n="msgConfirmOperation">Confirm Operation</h3>
+            <div class="modal-body">
+                <p id="confirmDialogMessage" style="white-space: pre-wrap; line-height: 1.6; color: #525252;"></p>
+            </div>
+            <div class="modal-actions">
+                <button id="confirmDialogCancel" class="btn-secondary"><span data-i18n="btnCancel">Cancel</span></button>
+                <button id="confirmDialogConfirm" class="btn-danger"><span data-i18n="btnConfirm">Confirm</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Webhook edit modal -->
+    <div id="webhookModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="webhookModalTitle" data-i18n="addWebhookBtn">Add Webhook</h3>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="webhookName">Name:</label>
+                    <input type="text" id="webhookName" data-i18n-placeholder="webhookNamePlaceholder" placeholder="e.g., Production Server" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="webhookUrlLabel">URL:</label>
+                    <input type="text" id="webhookUrl" data-i18n-placeholder="webhookUrlPlaceholder" placeholder="http://localhost:3000/api/webhook" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="customHeaders">Headers (JSON format):</label>
+                    <textarea id="webhookHeaders" rows="4" data-i18n-placeholder="headersPlaceholder" placeholder='{"Authorization": "Bearer token123"}'></textarea>
+                </div>
+                <div class="form-group checkbox-group" style="display: flex; align-items: center;">
+                    <label class="switch">
+                        <input type="checkbox" id="webhookEnabled" checked />
+                        <span class="slider"></span>
+                    </label>
+                    <span data-i18n="siteEnabled" style="font-size: 13px; font-weight: 500;">Enabled</span>
+                </div>
+                
+                <!-- Advanced Features -->
+                <details class="advanced-section" style="margin-top: 16px;">
+                    <summary style="cursor: pointer; font-weight: 500; color: #525252; margin-bottom: 12px;">
+                        <span data-i18n="advancedFeatures">🚀 Advanced Features</span>
+                    </summary>
+                    
+                    <!-- Rate Limiting -->
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <label class="switch" style="margin: 0;">
+                                <input type="checkbox" id="enableRateLimit" />
+                                <span class="slider"></span>
+                            </label>
+                            <label for="enableRateLimit" style="cursor: pointer; font-weight: 500;" data-i18n="enableRateLimit">Enable Rate Limiting</label>
+                        </div>
+                        <div id="rateLimitOptions" style="display: none; padding-left: 32px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+                                <div>
+                                    <label data-i18n="rateLimitMaxRequests" style="font-size: 13px;">Max Requests:</label>
+                                    <input type="number" id="rateLimitMaxRequests" value="100" min="1" style="width: 100%; margin-top: 4px;" />
+                                </div>
+                                <div>
+                                    <label data-i18n="rateLimitWindow" style="font-size: 13px;">Time Window (ms):</label>
+                                    <input type="number" id="rateLimitWindow" value="60000" min="1000" step="1000" style="width: 100%; margin-top: 4px;" />
+                                </div>
+                            </div>
+                            <div class="hint-text" data-i18n="rateLimitHint" style="margin-top: 6px;">Limit webhook requests to prevent spamming (e.g., 100 requests per 60000ms = 1 minute)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Batch Mode -->
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <label class="switch" style="margin: 0;">
+                                <input type="checkbox" id="enableBatchMode" />
+                                <span class="slider"></span>
+                            </label>
+                            <label for="enableBatchMode" style="cursor: pointer; font-weight: 500;" data-i18n="enableBatchMode">Enable Batch Mode</label>
+                        </div>
+                        <div id="batchModeOptions" style="display: none; padding-left: 32px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+                                <div>
+                                    <label data-i18n="batchMaxSize" style="font-size: 13px;">Max Batch Size:</label>
+                                    <input type="number" id="batchMaxSize" value="10" min="2" max="100" style="width: 100%; margin-top: 4px;" />
+                                </div>
+                                <div>
+                                    <label data-i18n="batchMaxWait" style="font-size: 13px;">Max Wait Time (ms):</label>
+                                    <input type="number" id="batchMaxWait" value="5000" min="1000" step="1000" style="width: 100%; margin-top: 4px;" />
+                                </div>
+                            </div>
+                            <div class="hint-text" data-i18n="batchModeHint" style="margin-top: 6px;">Queue API calls and send in batches to reduce network overhead</div>
+                            <div class="warning-hint" style="margin-top: 8px; padding: 8px; background: #fef3c7; border-left: 3px solid #f59e0b; font-size: 12px;">
+                                <span data-i18n="batchModeWarning">Batched items are sent as one payload: { source, batchSize, capturedAt, items: [...] }</span>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="modal-actions">
+                <button id="testWebhookBtn" class="btn-secondary" style="margin-right: auto;"><span data-i18n="btnTestConnection">Test Connection</span></button>
+                <button id="saveWebhookBtn" class="btn-primary"><span data-i18n="btnSave">Save</span></button>
+                <button id="cancelWebhookBtn" class="btn-secondary"><span data-i18n="btnCancel">Cancel</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Site edit modal -->
+    <div id="siteModal" class="modal hidden">
+        <div class="modal-content site-modal-large">
+            <h3 id="siteModalTitle" data-i18n="addSiteBtn">Add Site</h3>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="domainPattern">Domain:</label>
+                    <input type="text" id="siteDomain" data-i18n-placeholder="domainPatternPlaceholder" placeholder="example.com" />
+                    <div style="font-size: 12px; color: #737373; margin-top: 4px;" data-i18n="domainPatternHint">Only domain name needed (no https:// or http://)</div>
+                    <div class="error-message" id="domainError" data-i18n="domainValidationError">Invalid domain format. Please enter a valid domain name (e.g., example.com)</div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="siteName">Site Name:</label>
+                    <input type="text" id="siteName" data-i18n-placeholder="siteNamePlaceholder" placeholder="My Website" />
+                </div>
+                <div class="form-group checkbox-group" style="display: flex; align-items: center;">
+                    <label class="switch">
+                        <input type="checkbox" id="siteEnabled" checked />
+                        <span class="slider"></span>
+                    </label>
+                    <span data-i18n="siteEnabled" style="font-size: 13px; font-weight: 500;">Enabled</span>
+                </div>
+                
+                <h4 data-i18n="apiManagement">API Management</h4>
+                <div id="apisList" class="apis-list"></div>
+                <button id="addApiBtn" class="btn-small" style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span data-i18n="addApiBtn">Add API</span>
+                </button>
+            </div>
+            <div class="modal-actions">
+                <button id="saveSiteBtn" class="btn-primary"><span data-i18n="btnSave">Save</span></button>
+                <button id="cancelSiteBtn" class="btn-secondary"><span data-i18n="btnCancel">Cancel</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- API edit modal -->
+    <div id="apiModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="apiModalTitle" data-i18n="addApiBtn">Add API</h3>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="apiName">API Name:</label>
+                    <input type="text" id="apiName" data-i18n-placeholder="apiNamePlaceholder" placeholder="Order Paged List" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="apiPattern">URL Pattern:</label>
+                    <input type="text" id="apiPattern" data-i18n-placeholder="apiPatternPlaceholder" placeholder="/api/orders/*" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="matchType">Match Type:</label>
+                    <select id="apiMatchType">
+                        <option value="contains" data-i18n="matchTypeContains">Contains</option>
+                        <option value="exact" data-i18n="matchTypeExact">Exact</option>
+                        <option value="startsWith" data-i18n="matchTypeStartsWith">Starts With</option>
+                        <option value="regex" data-i18n="matchTypeRegex">Regex</option>
+                    </select>
+                </div>
+                <div class="form-group checkbox-group" style="display: flex; align-items: center;">
+                    <label class="switch">
+                        <input type="checkbox" id="apiEnabled" checked />
+                        <span class="slider"></span>
+                    </label>
+                    <span data-i18n="siteEnabled" style="font-size: 13px; font-weight: 500;">Enabled</span>
+                </div>
+                
+                <!-- Advanced Filters -->
+                <details class="advanced-section" style="margin-top: 16px;">
+                    <summary style="cursor: pointer; font-weight: 500; color: #525252; margin-bottom: 12px;">
+                        <span data-i18n="advancedFilters">Advanced Filters</span>
+                    </summary>
+                    
+                    <div class="form-group">
+                        <label data-i18n="httpMethodFilter">HTTP Method Filter:</label>
+                        <div class="checkbox-list" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="GET" />
+                                <span>GET</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="POST" />
+                                <span>POST</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="PUT" />
+                                <span>PUT</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="DELETE" />
+                                <span>DELETE</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="PATCH" />
+                                <span>PATCH</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="HEAD" />
+                                <span>HEAD</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                <input type="checkbox" name="httpMethod" value="OPTIONS" />
+                                <span>OPTIONS</span>
+                            </label>
+                        </div>
+                        <div class="hint-text" data-i18n="httpMethodFilterHint" style="margin-top: 6px;">Only capture requests with selected methods (leave empty to capture all)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <label class="switch" style="margin: 0;">
+                                <input type="checkbox" id="enableStatusCodeFilter" />
+                                <span class="slider"></span>
+                            </label>
+                            <label for="enableStatusCodeFilter" style="cursor: pointer;" data-i18n="enableStatusFilter">Enable Status Code Filter</label>
+                        </div>
+                        <div id="statusCodeFilterOptions" style="display: none;">
+                            <div class="checkbox-list" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                    <input type="checkbox" name="statusCode" value="all" />
+                                    <span data-i18n="statusRangeAll">All</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                    <input type="checkbox" name="statusCode" value="2xx" />
+                                    <span data-i18n="statusRange2xx">2xx Success</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                    <input type="checkbox" name="statusCode" value="3xx" />
+                                    <span data-i18n="statusRange3xx">3xx Redirect</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                    <input type="checkbox" name="statusCode" value="4xx" />
+                                    <span data-i18n="statusRange4xx">4xx Client Error</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                    <input type="checkbox" name="statusCode" value="5xx" />
+                                    <span data-i18n="statusRange5xx">5xx Server Error</span>
+                                </label>
+                            </div>
+                            <div class="hint-text" data-i18n="statusCodeFilterHint" style="margin-top: 6px;">Only capture responses with selected status codes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="apiExtraParams" data-i18n="extraParams">Extra Parameters:</label>
+                        <textarea id="apiExtraParams" rows="4"
+                            data-i18n-placeholder="extraParamsPlaceholder"
+                            placeholder='{ "orgCode": "0101041", "supplierCode": "FAW_VW" }'
+                            style="font-family: 'Consolas','Monaco',monospace; font-size: 12px;"></textarea>
+                        <div class="hint-text" data-i18n="extraParamsHint" style="margin-top: 6px;">Flat JSON key/value pairs appended to the webhook URL query string. Leave empty to disable.</div>
+                    </div>
+                </details>
+                
+                <h4>
+                    <span data-i18n="webhookTargetsTitle">Webhook Targets</span> 
+                    <span style="font-size: 12px; font-weight: 400; color: #737373;" data-i18n="multipleTargetsHint">(Multiple targets, forward in order)</span>
+                </h4>
+                <div id="apiWebhooksList" class="webhook-targets-list"></div>
+                <button id="addWebhookTargetBtn" class="btn-secondary btn-small" style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span data-i18n="btnAddTarget">Add Target</span>
+                </button>
+            </div>
+            <div class="modal-actions">
+                <button id="saveApiBtn" class="btn-primary"><span data-i18n="btnSave">Save</span></button>
+                <button id="cancelApiBtn" class="btn-secondary"><span data-i18n="btnCancel">Cancel</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add webhook target modal -->
+    <div id="webhookTargetModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 data-i18n="addWebhookTarget">Add Webhook Target</h3>
+            <div class="modal-body">
+                <div class="webhook-mode-selector">
+                    <label class="mode-option">
+                        <input type="radio" name="webhookMode" value="inline" checked />
+                        <div class="mode-label">
+                            <strong data-i18n="inlineMode">Inline</strong>
+                            <span data-i18n="inlineModeDesc">Quick setup - for temporary testing</span>
+                        </div>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="webhookMode" value="reference" />
+                        <div class="mode-label">
+                            <strong data-i18n="referenceMode">Refe·rence</strong>
+                            <span data-i18n="referenceModeDesc">Use saved webhook from library</span>
+                        </div>
+                    </label>
+                </div>
+                
+                <!-- Inline config mode -->
+                <div id="inlineConfigSection" class="config-section">
+                    <div class="form-group">
+                        <label data-i18n="webhookUrl">Webhook URL: *</label>
+                        <input type="text" id="inlineWebhookUrl" placeholder="https://your-server.com/hook" />
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="customHeaders">Headers (Optional, JSON):</label>
+                        <textarea id="inlineWebhookHeaders" rows="3" placeholder='{"Authorization": "Bearer token123"}'></textarea>
+                    </div>
+                    <div class="form-group checkbox-group" style="display: flex; align-items: center;">
+                        <label class="switch">
+                            <input type="checkbox" id="saveToLibrary" />
+                            <span class="slider"></span>
+                        </label>
+                        <span data-i18n="saveToLibrary" style="font-size: 13px; font-weight: 500;">Save to library for reuse</span>
+                    </div>
+                    <div id="libraryNameGroup" class="form-group" style="display: none; margin-left: 24px;">
+                        <label data-i18n="configName">Config Name:</label>
+                        <input type="text" id="libraryConfigName" data-i18n-placeholder="configNamePlaceholder" placeholder="e.g., Production Main Server" />
+                    </div>
+                </div>
+                
+                <!-- Reference config mode -->
+                <div id="referenceConfigSection" class="config-section" style="display: none;">
+                    <div class="form-group">
+                        <label data-i18n="selectWebhook">Select Webhook:</label>
+                        <select id="savedWebhookSelect"></select>
+                    </div>
+                    <div id="selectedWebhookInfo" class="webhook-info-box"></div>
+                    <div style="margin-top: 16px;">
+                        <a href="#" id="manageWebhooksLink" style="font-size: 13px; color: #2563eb; text-decoration: none;" data-i18n="manageWebhooksLink">Manage saved webhooks →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="testWebhookTargetBtn" class="btn-secondary" style="margin-right: auto;"><span data-i18n="btnTestConnection">Test Connection</span></button>
+                <button id="saveWebhookTargetBtn" class="btn-primary"><span data-i18n="confirmAddBtn">Confirm Add</span></button>
+                <button id="cancelWebhookTargetBtn" class="btn-secondary"><span data-i18n="btnCancel">Cancel</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../i18n.js"></script>
+    <script src="config.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - API Mirror</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1e40af;
+            margin-top: 30px;
+        }
+        .update-date {
+            color: #666;
+            font-style: italic;
+        }
+        .highlight {
+            background-color: #fef3c7;
+            padding: 15px;
+            border-left: 4px solid #f59e0b;
+            margin: 20px 0;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Privacy Policy</h1>
+    <p class="update-date">Last Updated: January 20, 2026</p>
+
+    <div class="highlight">
+        <strong>TL;DR:</strong> This extension does NOT collect, store, or transmit any data to third parties. 
+        All captured API data is controlled by YOU and only sent to webhook endpoints YOU configure.
+    </div>
+
+    <h2>1. Introduction</h2>
+    <p>
+        API Mirror ("the Extension") is designed to help developers and technical professionals 
+        mirror API requests from websites they choose to webhook endpoints they control - without affecting the original traffic.
+    </p>
+    <p>
+        We take your privacy seriously. This policy explains what data the Extension accesses, how it's used, 
+        and your control over it.
+    </p>
+
+    <h2>2. Data Collection & Usage</h2>
+
+    <h3>2.1 What Data is Accessed</h3>
+    <p>The Extension CAN access the following data, but ONLY for websites and APIs you explicitly configure:</p>
+    <ul>
+        <li><strong>API Request Data:</strong> URLs, HTTP methods, headers, request bodies</li>
+        <li><strong>API Response Data:</strong> Status codes, headers, response bodies</li>
+        <li><strong>Timing Information:</strong> Timestamps of when requests occur</li>
+    </ul>
+
+    <h3>2.2 How Data is Used</h3>
+    <ul>
+        <li><strong>Local Storage:</strong> Site, API and webhook configuration is stored in your browser using <code>chrome.storage.local</code></li>
+        <li><strong>Capture Statistics:</strong> Per-site and per-API capture counts, plus a rolling log of the last 50 deliveries (webhook URL, source URL, status, duration, error text), are stored locally so the popup can display them. They never leave your machine</li>
+        <li><strong>Synced Settings:</strong> The single global toggle (monitoring on/off) is stored with <code>chrome.storage.sync</code>. If you have Chrome Sync enabled, Google syncs that one flag across your signed-in devices</li>
+        <li><strong>Webhook Forwarding:</strong> Captured API data is sent ONLY to webhook URLs you configure</li>
+        <li><strong>No Third-Party Sharing:</strong> We do NOT collect, transmit, or store any data on our servers</li>
+        <li><strong>No Analytics:</strong> We do NOT use analytics or tracking services</li>
+    </ul>
+
+    <h3>2.3 User Control</h3>
+    <p>You have complete control over:</p>
+    <ul>
+        <li>Which websites to monitor</li>
+        <li>Which API patterns to capture</li>
+        <li>Where captured data is sent (your webhook URLs)</li>
+        <li>When monitoring is enabled or disabled</li>
+    </ul>
+
+    <h2>3. Permissions Explained</h2>
+
+    <h3>3.1 Required Permissions</h3>
+    <ul>
+        <li>
+            <strong><code>storage</code></strong> - Store your configuration settings locally in Chrome
+        </li>
+        <li>
+            <strong><code>tabs</code></strong> - Detect which websites you're visiting to apply monitoring rules and reload tabs when needed
+        </li>
+        <li>
+            <strong><code>scripting</code></strong> - Dynamically inject monitoring scripts ONLY on websites you explicitly configure
+            <br><em>Note: Scripts are registered only for domains you add to your configuration, ensuring optimal privacy and performance</em>
+        </li>
+    </ul>
+
+    <h3>3.2 Why These Permissions</h3>
+    <p>
+        The Extension uses dynamic script injection, which means monitoring scripts are ONLY loaded on websites 
+        you explicitly configure. The Extension uses permissions responsibly:
+    </p>
+    <ul>
+        <li>Scripts are dynamically registered only for domains in your configuration</li>
+        <li>No scripts run on websites you haven't configured</li>
+        <li>No data is captured unless you've created a monitoring rule</li>
+        <li>You can enable/disable monitoring at any time</li>
+        <li>Optimal performance - no overhead on unconfigured websites</li>
+    </ul>
+
+    <h2>4. Data Security</h2>
+
+    <h3>4.1 Local Storage</h3>
+    <ul>
+        <li>All configuration data is stored using Chrome's storage API, inside your browser profile</li>
+        <li>Stored data is only readable by this Extension through the <code>chrome.storage</code> API, but it is <strong>not</strong> encrypted at rest - it sits in your Chrome profile directory like other extension data</li>
+        <li>No configuration data leaves your device except as you direct</li>
+    </ul>
+
+    <h3>4.2 Webhook Security</h3>
+    <ul>
+        <li>You are responsible for securing your webhook endpoints</li>
+        <li>We recommend using HTTPS URLs with authentication tokens</li>
+        <li>Consider the sensitivity of data before configuring monitoring</li>
+    </ul>
+
+    <h2>5. Third-Party Services</h2>
+    <p>
+        The Extension does NOT use any third-party services for analytics, error tracking, or data collection.
+    </p>
+    <p>
+        When you configure webhook URLs, you are directing the Extension to send data to YOUR chosen services. 
+        We are not responsible for the privacy practices of those services.
+    </p>
+
+    <h2>6. Children's Privacy</h2>
+    <p>
+        This Extension is not directed at children under 13. We do not knowingly collect data from children.
+    </p>
+
+    <h2>7. Changes to This Policy</h2>
+    <p>
+        We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated revision date.
+    </p>
+
+    <h2>8. Data Retention</h2>
+    <ul>
+        <li><strong>Configuration Data:</strong> Stored locally until you uninstall the Extension or clear Chrome data</li>
+        <li><strong>Captured API Data:</strong> Not stored by the Extension (forwarded to your webhooks immediately)</li>
+    </ul>
+
+    <h2>9. Your Rights</h2>
+    <p>You have the right to:</p>
+    <ul>
+        <li>Access your configuration data (view in Extension settings)</li>
+        <li>Delete your data (uninstall Extension or clear Chrome storage)</li>
+        <li>Stop data capture (disable monitoring or uninstall Extension)</li>
+    </ul>
+
+    <h2>10. Chrome Web Store Compliance</h2>
+    <p>
+        This Extension fully complies with the Chrome Web Store Developer Program Policies:
+    </p>
+    
+    <h3>10.1 Single Purpose</h3>
+    <p>
+        The Extension has a single, clearly defined purpose: <strong>Monitor and forward API requests from user-configured websites to user-defined webhook endpoints.</strong>
+        All features and permissions support only this core functionality.
+    </p>
+    
+    <h3>10.2 Limited Use Disclosure</h3>
+    <p>
+        In accordance with the Chrome Web Store's <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use/" target="_blank">Limited Use Policy</a>, 
+        we declare the following about host permissions usage:
+    </p>
+    <ul>
+        <li><strong>Permission Requested:</strong> <code>&lt;all_urls&gt;</code> host permission</li>
+        <li><strong>Why It's Necessary:</strong> Enables dynamic content script injection on any domain the user explicitly configures for monitoring. 
+            The Extension cannot predict which websites users will choose to monitor, so broad host access is required for dynamic functionality.</li>
+        <li><strong>How It's Limited:</strong>
+            <ul>
+                <li>Content scripts are registered <strong>dynamically only for domains in your configuration</strong></li>
+                <li>No scripts run on websites you haven't explicitly added</li>
+                <li>Scripts are unregistered when you remove a domain from configuration</li>
+                <li>Zero performance impact on unconfigured websites</li>
+            </ul>
+        </li>
+        <li><strong>Data Handling:</strong> Data accessed via this permission is:
+            <ul>
+                <li><strong>Never collected by us</strong> - no telemetry, analytics, or central servers</li>
+                <li><strong>Transmitted only to YOUR webhook endpoints</strong> - destinations you control</li>
+                <li><strong>Not stored by the Extension</strong> - forwarded immediately and discarded</li>
+                <li><strong>Not shared, sold, or used for advertising</strong></li>
+            </ul>
+        </li>
+    </ul>
+    
+    <h3>10.3 User Consent & Transparency</h3>
+    <ul>
+        <li><strong>Explicit Configuration:</strong> By adding a website to your monitoring configuration, you are explicitly consenting to API data capture for that site</li>
+        <li><strong>Clear Purpose:</strong> The Extension clearly describes its purpose in the Chrome Web Store listing and in-app UI</li>
+        <li><strong>User Control:</strong> You can view, modify, or delete your configuration at any time</li>
+        <li><strong>No Hidden Features:</strong> All functionality is visible and documented</li>
+    </ul>
+    
+    <h3>10.4 No Data Collection or Sale</h3>
+    <p>
+        We <strong>do not collect, use, or sell user data</strong>. This Extension operates entirely locally in your browser:
+    </p>
+    <ul>
+        <li>Configuration stored locally using Chrome's storage API</li>
+        <li>Captured API data forwarded directly from your browser to your webhooks</li>
+        <li>No intermediary servers or data collection infrastructure</li>
+        <li>No analytics, tracking, or telemetry services</li>
+        <li>Open-source code available for audit</li>
+    </ul>
+    
+    <h3>10.5 Privacy-First Architecture</h3>
+    <p>
+        The Extension is designed with privacy as a core principle:
+    </p>
+    <ul>
+        <li><strong>Local-First:</strong> All processing happens in your browser</li>
+        <li><strong>Minimal Permissions:</strong> Only requests permissions necessary for core functionality</li>
+        <li><strong>Dynamic Injection:</strong> Scripts load only where needed, not globally</li>
+        <li><strong>Transparent Operation:</strong> UI shows exactly what's being monitored</li>
+        <li><strong>User Empowerment:</strong> Complete control over what, when, and where data flows</li>
+    </ul>
+
+    <h2>11. Contact Us</h2>
+    <p>
+        If you have questions about this Privacy Policy or the Extension's data practices, please contact us at:
+    </p>
+    <p>
+        <strong>GitHub:</strong> <a href="https://github.com/ringakkin/chrome-extension-api-mirror/issues" target="_blank">GitHub Issues</a>
+    </p>
+    <p style="color: #666; font-size: 14px;">
+        <em>Note: For support and inquiries, please use GitHub Issues.</em>
+    </p>
+
+    <hr style="margin-top: 40px;">
+    <p style="text-align: center; color: #666; font-size: 14px;">
+        This Privacy Policy is effective as of January 20, 2026.
+    </p>
+</body>
+</html>

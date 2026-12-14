@@ -1,0 +1,940 @@
+{
+  "extName": {
+    "message": "API Mirror",
+    "description": "扩展名称"
+  },
+  "extDescription": {
+    "message": "镜像你配置的网站的 API 请求到你的 webhook - 捕获完整的请求/响应数据而不影响原始流量",
+    "description": "扩展描述"
+  },
+  "configPageTitle": {
+    "message": "API Mirror - 配置管理",
+    "description": "配置页面标题"
+  },
+  "popupTitle": {
+    "message": "API Mirror",
+    "description": "弹窗标题"
+  },
+  "tabSites": {
+    "message": "网站管理",
+    "description": "网站管理标签"
+  },
+  "tabWebhooks": {
+    "message": "转发配置库",
+    "description": "转发配置库标签"
+  },
+  "tabStats": {
+    "message": "监听统计",
+    "description": "统计标签"
+  },
+  "siteManagement": {
+    "message": "网站管理",
+    "description": "网站管理区块标题"
+  },
+  "addSiteBtn": {
+    "message": "添加网站",
+    "description": "添加网站按钮"
+  },
+  "siteName": {
+    "message": "网站名称",
+    "description": "网站名称标签"
+  },
+  "domainPattern": {
+    "message": "域名模式",
+    "description": "域名模式标签"
+  },
+  "domainPatternPlaceholder": {
+    "message": "例如：api.example.com 或 localhost:3000",
+    "description": "域名模式占位符"
+  },
+  "domainPatternHint": {
+    "message": "只需填写域名，无需 https:// 或 http://",
+    "description": "域名模式提示"
+  },
+  "siteEnabled": {
+    "message": "启用",
+    "description": "网站启用标签"
+  },
+  "apiManagement": {
+    "message": "API 管理",
+    "description": "API 管理区块标题"
+  },
+  "addApiBtn": {
+    "message": "添加 API",
+    "description": "添加 API 按钮"
+  },
+  "apiPattern": {
+    "message": "API 模式",
+    "description": "API 模式标签"
+  },
+  "apiPatternPlaceholder": {
+    "message": "例如：/api/users/*",
+    "description": "API 模式占位符"
+  },
+  "webhookMode": {
+    "message": "Webhook 模式",
+    "description": "Webhook 模式标签"
+  },
+  "inlineMode": {
+    "message": "内联模式",
+    "description": "内联 webhook 模式"
+  },
+  "referenceMode": {
+    "message": "引用模式",
+    "description": "引用 webhook 模式"
+  },
+  "webhookUrl": {
+    "message": "Webhook URL",
+    "description": "Webhook URL 标签"
+  },
+  "customHeaders": {
+    "message": "自定义请求头",
+    "description": "自定义请求头标签"
+  },
+  "headersLabel": {
+    "message": "请求头",
+    "description": "请求头标签"
+  },
+  "selectWebhook": {
+    "message": "选择 Webhook",
+    "description": "选择 webhook 标签"
+  },
+  "webhookLibrary": {
+    "message": "转发配置库",
+    "description": "转发配置库区块标题"
+  },
+  "addWebhookBtn": {
+    "message": "添加 Webhook",
+    "description": "添加 webhook 按钮"
+  },
+  "webhookName": {
+    "message": "Webhook 名称",
+    "description": "Webhook 名称标签"
+  },
+  "webhookNamePlaceholder": {
+    "message": "例如：生产服务器",
+    "description": "Webhook 名称占位符"
+  },
+  "usageCount": {
+    "message": "使用次数：$COUNT$ 次",
+    "description": "Webhook 使用次数",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "monitoringStats": {
+    "message": "监听统计",
+    "description": "监听统计区块标题"
+  },
+  "periodToday": {
+    "message": "今日",
+    "description": "Period tab: today"
+  },
+  "period7d": {
+    "message": "近 7 天",
+    "description": "Period tab: last 7 days"
+  },
+  "period30d": {
+    "message": "近 30 天",
+    "description": "Period tab: last 30 days"
+  },
+  "periodAll": {
+    "message": "全部",
+    "description": "Period tab: all time"
+  },
+  "enabledCount": {
+    "message": "已启用",
+    "description": "已启用数量标签"
+  },
+  "clearStatsBtn": {
+    "message": "清空统计",
+    "description": "清空统计按钮"
+  },
+  "btnSave": {
+    "message": "保存",
+    "description": "保存按钮"
+  },
+  "btnCancel": {
+    "message": "取消",
+    "description": "取消按钮"
+  },
+  "btnEdit": {
+    "message": "编辑",
+    "description": "编辑按钮"
+  },
+  "btnDelete": {
+    "message": "删除",
+    "description": "删除按钮"
+  },
+  "btnAddTarget": {
+    "message": "添加目标",
+    "description": "添加目标按钮"
+  },
+  "btnTestConnection": {
+    "message": "测试连接",
+    "description": "Test connection button"
+  },
+  "monitorStatus": {
+    "message": "监听状态：",
+    "description": "监听状态标签"
+  },
+  "openConfigBtn": {
+    "message": "打开配置",
+    "description": "打开配置页面按钮"
+  },
+  "capturedLabel": {
+    "message": "已捕获",
+    "description": "捕获数量标签"
+  },
+  "timesLabel": {
+    "message": "次",
+    "description": "次数单位"
+  },
+  "clearBtn": {
+    "message": "清空",
+    "description": "清空按钮"
+  },
+  "msgSaveSuccess": {
+    "message": "保存成功！",
+    "description": "保存成功消息"
+  },
+  "msgDeleteSuccess": {
+    "message": "删除成功！",
+    "description": "删除成功消息"
+  },
+  "noWebhooksConfigured": {
+    "message": "暂无 Webhook 配置",
+    "description": "无 webhook 消息"
+  },
+  "webhookLibraryHint": {
+    "message": "💡 提示：这里保存的配置可以在多个API间复用，方便统一管理和批量修改",
+    "description": "转发配置库提示"
+  },
+  "webhookUrlPlaceholder": {
+    "message": "http://localhost:3000/api/webhook",
+    "description": "Webhook URL 占位符"
+  },
+  "headersPlaceholder": {
+    "message": "{\"Authorization\": \"Bearer token123\"}",
+    "description": "请求头占位符"
+  },
+  "siteNamePlaceholder": {
+    "message": "我的网站",
+    "description": "网站名称占位符"
+  },
+  "apiName": {
+    "message": "接口名称",
+    "description": "接口名称标签"
+  },
+  "apiNamePlaceholder": {
+    "message": "订单分页列表",
+    "description": "接口名称占位符"
+  },
+  "matchType": {
+    "message": "匹配类型",
+    "description": "匹配类型标签"
+  },
+  "matchTypeContains": {
+    "message": "包含匹配",
+    "description": "包含匹配类型"
+  },
+  "matchTypeExact": {
+    "message": "精确匹配",
+    "description": "精确匹配类型"
+  },
+  "matchTypeStartsWith": {
+    "message": "前缀匹配",
+    "description": "前缀匹配类型"
+  },
+  "matchTypeRegex": {
+    "message": "正则匹配",
+    "description": "正则匹配类型"
+  },
+  "webhookTargetsTitle": {
+    "message": "转发目标配置",
+    "description": "转发目标标题"
+  },
+  "multipleTargetsHint": {
+    "message": "(可添加多个，按顺序转发)",
+    "description": "多目标提示"
+  },
+  "addWebhookTarget": {
+    "message": "添加转发目标",
+    "description": "添加转发目标"
+  },
+  "inlineModeDesc": {
+    "message": "直接填写URL，适合临时测试",
+    "description": "内联模式描述"
+  },
+  "referenceModeDesc": {
+    "message": "复用已保存的配置，便于统一管理",
+    "description": "引用模式描述"
+  },
+  "saveToLibrary": {
+    "message": "保存到配置库以便复用",
+    "description": "保存到配置库复选框"
+  },
+  "configName": {
+    "message": "配置名称",
+    "description": "配置名称标签"
+  },
+  "configNamePlaceholder": {
+    "message": "例如：生产环境主服务器",
+    "description": "配置名称占位符"
+  },
+  "manageWebhooksLink": {
+    "message": "管理已保存的配置 →",
+    "description": "管理配置链接"
+  },
+  "confirmAddBtn": {
+    "message": "确定添加",
+    "description": "确定添加按钮"
+  },
+  "statusRunning": {
+    "message": "运行中",
+    "description": "运行中状态"
+  },
+  "statusStopped": {
+    "message": "已停止",
+    "description": "已停止状态"
+  },
+  "noDataCaptured": {
+    "message": "暂无捕获的数据",
+    "description": "无数据消息"
+  },
+  "domainApiLabel": {
+    "message": "域名/接口",
+    "description": "域名/接口标签"
+  },
+  "countLabel": {
+    "message": "次数",
+    "description": "次数标签"
+  },
+  "moreApisNotShown": {
+    "message": "还有 $COUNT$ 个接口未显示",
+    "description": "更多接口消息",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmClearStats": {
+    "message": "确定要清空所有统计数据吗？",
+    "description": "清空统计确认"
+  },
+  "statsClearedSuccess": {
+    "message": "统计数据已清空",
+    "description": "统计清空成功消息"
+  },
+  "msgConfigSaved": {
+    "message": "配置已保存",
+    "description": "Config saved message"
+  },
+  "msgUsedByApis": {
+    "message": "被 $1 个API使用",
+    "description": "Usage count message"
+  },
+  "msgNotUsed": {
+    "message": "未使用",
+    "description": "Not used message"
+  },
+  "msgEnabled": {
+    "message": "已启用",
+    "description": "Enabled status"
+  },
+  "msgDisabled": {
+    "message": "已禁用",
+    "description": "Disabled status"
+  },
+  "msgEditConfig": {
+    "message": "编辑配置",
+    "description": "Edit config modal title"
+  },
+  "msgAddConfig": {
+    "message": "添加配置",
+    "description": "Add config modal title"
+  },
+  "msgPleaseEnterNameAndUrl": {
+    "message": "请填写名称和 URL",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteConfig": {
+    "message": "确定要删除这个配置吗？",
+    "description": "Delete config confirmation"
+  },
+  "msgEditSite": {
+    "message": "编辑网站",
+    "description": "Edit site modal title"
+  },
+  "msgAddSite": {
+    "message": "添加网站",
+    "description": "Add site modal title"
+  },
+  "msgMatchTypeLabel": {
+    "message": "匹配方式: $1",
+    "description": "Match type label"
+  },
+  "msgForwardToTargets": {
+    "message": "转发到: $1 个目标",
+    "description": "Forward targets count"
+  },
+  "msgPleaseEnterNameAndDomain": {
+    "message": "请填写名称和域名",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteSite": {
+    "message": "确定要删除这个网站及其所有接口配置吗？",
+    "description": "Delete site confirmation"
+  },
+  "msgPleaseSelectSite": {
+    "message": "请先选择一个网站",
+    "description": "No site selected error"
+  },
+  "msgEditApi": {
+    "message": "编辑接口",
+    "description": "Edit API modal title"
+  },
+  "msgAddApi": {
+    "message": "添加接口",
+    "description": "Add API modal title"
+  },
+  "msgTempConfig": {
+    "message": "临时配置",
+    "description": "Temporary config label"
+  },
+  "msgSaved": {
+    "message": "已保存",
+    "description": "Saved label"
+  },
+  "msgConfigDeleted": {
+    "message": "配置已删除",
+    "description": "Config deleted label"
+  },
+  "msgPleaseEnterNameAndRule": {
+    "message": "请填写名称和匹配规则",
+    "description": "Validation error"
+  },
+  "msgConfirmDeleteApi": {
+    "message": "确定要删除这个接口配置吗？",
+    "description": "Delete API confirmation"
+  },
+  "msgNoSavedConfigs": {
+    "message": "还没有保存过配置，请先切换到\"快速配置\"模式",
+    "description": "No saved configs message"
+  },
+  "msgNoHeaders": {
+    "message": "无",
+    "description": "No headers"
+  },
+  "msgUsageInfo": {
+    "message": "使用情况:",
+    "description": "Usage info label"
+  },
+  "msgPleaseEnterWebhookUrl": {
+    "message": "请填写 Webhook URL",
+    "description": "Validation error"
+  },
+  "msgDuplicateFound": {
+    "message": "发现已有相同 URL 和请求头的配置：",
+    "description": "Duplicate webhook found"
+  },
+  "msgUseExistingOrNew": {
+    "message": "点击\"确定\"使用已有配置，点击\"取消\"创建新的临时配置",
+    "description": "Duplicate webhook prompt"
+  },
+  "msgPleaseEnterConfigName": {
+    "message": "请填写配置名称",
+    "description": "Validation error"
+  },
+  "msgConfigSavedToLibrary": {
+    "message": "配置\"$1\"已保存到配置库",
+    "description": "Config saved to library message"
+  },
+  "msgPleaseSelectConfig": {
+    "message": "请选择一个配置",
+    "description": "No config selected error"
+  },
+  "msgConfigAlreadyAdded": {
+    "message": "此配置已添加过",
+    "description": "Config already added error"
+  },
+  "msgConfirmClearAllStats": {
+    "message": "确定要清空所有统计数据吗？",
+    "description": "Clear all stats confirmation"
+  },
+  "msgStatisticsCleared": {
+    "message": "统计数据已清空",
+    "description": "Statistics cleared message"
+  },
+  "msgUsageWarning": {
+    "message": "此配置被 $1 个API使用，修改后将影响所有这些API。",
+    "description": "Usage warning message"
+  },
+  "msgUsageDetails": {
+    "message": "使用情况：",
+    "description": "Usage details label"
+  },
+  "msgConfirmModify": {
+    "message": "确定要继续修改吗？",
+    "description": "Confirm modify message"
+  },
+  "msgConfirmDelete": {
+    "message": "确定要删除吗？使用此配置的API将无法转发数据。",
+    "description": "Confirm delete message"
+  },
+  "msgNoSites": {
+    "message": "暂无监听网站，点击上方按钮添加",
+    "description": "No sites message"
+  },
+  "msgApiCount": {
+    "message": "个接口",
+    "description": "API count label"
+  },
+  "msgNoApis": {
+    "message": "暂无接口，点击下方按钮添加",
+    "description": "No APIs message"
+  },
+  "msgNoTargets": {
+    "message": "暂无转发目标，点击下方按钮添加",
+    "description": "No targets message"
+  },
+  "msgInvalidConfig": {
+    "message": "(无效配置)",
+    "description": "Invalid config label"
+  },
+  "btnRemove": {
+    "message": "移除",
+    "description": "Remove button"
+  },
+  "msgNoSavedWebhooks": {
+    "message": "暂无已保存的配置",
+    "description": "No saved webhooks"
+  },
+  "msgUseExistingPrompt": {
+    "message": "是否直接使用已有配置\"$1\"？",
+    "description": "Use existing webhook prompt"
+  },
+  "deliveryLogsTitle": {
+    "message": "最近投递日志",
+    "description": "Delivery logs section title"
+  },
+  "logTime": {
+    "message": "时间",
+    "description": "Log time header"
+  },
+  "logTarget": {
+    "message": "目标 Webhook",
+    "description": "Log target header"
+  },
+  "logStatus": {
+    "message": "状态",
+    "description": "Log status header"
+  },
+  "logDuration": {
+    "message": "耗时",
+    "description": "Log duration header"
+  },
+  "logSource": {
+    "message": "来源 API",
+    "description": "Log source header"
+  },
+  "msgTestSuccess": {
+    "message": "连接成功！状态码：$1",
+    "description": "Test success message"
+  },
+  "msgTestFailed": {
+    "message": "连接失败：$1",
+    "description": "Test failed message"
+  },
+  "msgLogsCleared": {
+    "message": "日志已清空",
+    "description": "Logs cleared message"
+  },
+  "btnClearLogs": {
+    "message": "清空日志",
+    "description": "Clear logs button"
+  },
+  "noLogs": {
+    "message": "暂无投递日志",
+    "description": "No logs message"
+  },
+  "btnClear": {
+    "message": "清空",
+    "description": "Clear button"
+  },
+  "btnConfirm": {
+    "message": "确定",
+    "description": "Confirm button"
+  },
+  "msgConfirmOperation": {
+    "message": "确认操作",
+    "description": "Confirm operation"
+  },
+  "msgDeleteConfig": {
+    "message": "删除配置",
+    "description": "Delete configuration"
+  },
+  "msgDeleteSite": {
+    "message": "删除网站",
+    "description": "Delete site"
+  },
+  "msgDeleteApi": {
+    "message": "删除接口",
+    "description": "Delete API"
+  },
+  "msgDuplicateConfig": {
+    "message": "发现重复配置",
+    "description": "Duplicate configuration found"
+  },
+  "msgUseExisting": {
+    "message": "使用已有配置",
+    "description": "Use existing configuration"
+  },
+  "msgCreateNew": {
+    "message": "创建新配置",
+    "description": "Create new configuration"
+  },
+  "msgClearStats": {
+    "message": "清空统计",
+    "description": "Clear statistics"
+  },
+  "msgClearLogs": {
+    "message": "清空日志",
+    "description": "Clear logs"
+  },
+  "msgConfirmClearAllLogs": {
+    "message": "确定要清空所有日志吗？",
+    "description": "Confirm clear all logs"
+  },
+  "domainValidationError": {
+    "message": "域名格式无效，请输入有效的域名（例如：example.com）",
+    "description": "Domain validation error message"
+  },
+  "msgConfirmCloseWithoutSaving": {
+    "message": "确认关闭",
+    "description": "Confirm close without saving title"
+  },
+  "msgUnsavedChangesWillBeLost": {
+    "message": "您有未保存的更改，关闭后将丢失所有修改内容。确定要关闭吗？",
+    "description": "Unsaved changes warning message"
+  },
+  "btnDiscard": {
+    "message": "放弃更改",
+    "description": "Discard changes button"
+  },
+  "btnExport": {
+    "message": "导出",
+    "description": "Export configuration button"
+  },
+  "btnImport": {
+    "message": "导入",
+    "description": "Import configuration button"
+  },
+  "msgExportSuccess": {
+    "message": "配置导出成功",
+    "description": "Export success message"
+  },
+  "msgExportFailed": {
+    "message": "导出失败：{0}",
+    "description": "Export failed message"
+  },
+  "msgImportConfig": {
+    "message": "导入配置",
+    "description": "Import configuration title"
+  },
+  "msgConfirmImport": {
+    "message": "这将替换您当前的所有配置，包括站点和Webhook。确定继续吗？",
+    "description": "Confirm import message"
+  },
+  "msgImportSuccess": {
+    "message": "配置导入成功，页面即将刷新...",
+    "description": "Import success message"
+  },
+  "msgImportFailed": {
+    "message": "导入失败：{0}",
+    "description": "Import failed message"
+  },
+  "msgInvalidURL": {
+    "message": "无效的URL",
+    "description": "Invalid URL error"
+  },
+  "msgURLRequired": {
+    "message": "URL不能为空",
+    "description": "URL required error"
+  },
+  "msgInvalidProtocol": {
+    "message": "仅允许使用 HTTP 和 HTTPS 协议",
+    "description": "Invalid protocol error"
+  },
+  "msgLocalhostWarning": {
+    "message": "警告：使用本地地址（仅用于开发环境）",
+    "description": "Localhost warning"
+  },
+  "msgMalformedURL": {
+    "message": "URL格式错误",
+    "description": "Malformed URL error"
+  },
+  "msgHeadersNotObject": {
+    "message": "Headers 必须是 JSON 对象",
+    "description": "Headers not object error"
+  },
+  "msgInvalidHeaderName": {
+    "message": "无效的 Header 名称",
+    "description": "Invalid header name error"
+  },
+  "msgInvalidHeaderValue": {
+    "message": "Header 值无效",
+    "description": "Invalid header value error"
+  },
+  "msgDangerousHeader": {
+    "message": "出于安全原因，不允许使用此 Header",
+    "description": "Dangerous header error"
+  },
+  "msgInvalidJSON": {
+    "message": "JSON 格式错误",
+    "description": "Invalid JSON error"
+  },
+  "advancedFilters": {
+    "message": "高级过滤",
+    "description": "Advanced filters section title"
+  },
+  "httpMethodFilter": {
+    "message": "HTTP 方法过滤",
+    "description": "HTTP method filter label"
+  },
+  "httpMethodFilterHint": {
+    "message": "仅捕获选中方法的请求（留空则捕获所有方法）",
+    "description": "HTTP method filter hint"
+  },
+  "statusCodeFilter": {
+    "message": "状态码过滤",
+    "description": "Status code filter label"
+  },
+  "statusCodeFilterHint": {
+    "message": "仅捕获选中状态码的响应（留空则捕获所有状态码）",
+    "description": "Status code filter hint"
+  },
+  "extraParams": {
+    "message": "额外参数（可选）",
+    "description": "Extra parameters section label"
+  },
+  "extraParamsHint": {
+    "message": "扁平 JSON 键值对，会被追加到 Webhook URL 的查询字符串上。留空则不启用。示例：{\"orgCode\":\"0101041\",\"supplierCode\":\"FAW_VW\"}",
+    "description": "Extra parameters hint"
+  },
+  "extraParamsPlaceholder": {
+    "message": "{ \"orgCode\": \"0101041\", \"supplierCode\": \"FAW_VW\" }",
+    "description": "Extra parameters placeholder"
+  },
+  "extraParamsInvalidJson": {
+    "message": "额外参数格式错误：请填写扁平 JSON 对象，值只能是字符串/数字/布尔",
+    "description": "Extra parameters invalid JSON error"
+  },
+  "enableStatusFilter": {
+    "message": "启用状态码过滤",
+    "description": "Enable status filter checkbox"
+  },
+  "statusRangeAll": {
+    "message": "全部",
+    "description": "All status codes"
+  },
+  "statusRange2xx": {
+    "message": "2xx 成功",
+    "description": "2xx status range"
+  },
+  "statusRange3xx": {
+    "message": "3xx 重定向",
+    "description": "3xx status range"
+  },
+  "statusRange4xx": {
+    "message": "4xx 客户端错误",
+    "description": "4xx status range"
+  },
+  "statusRange5xx": {
+    "message": "5xx 服务器错误",
+    "description": "5xx status range"
+  },
+  "rateLimit": {
+    "message": "速率限制",
+    "description": "Rate limiting section title"
+  },
+  "enableRateLimit": {
+    "message": "启用速率限制",
+    "description": "Enable rate limit checkbox"
+  },
+  "rateLimitMaxRequests": {
+    "message": "最大请求数",
+    "description": "Rate limit max requests label"
+  },
+  "rateLimitWindow": {
+    "message": "时间窗口（毫秒）",
+    "description": "Rate limit window label"
+  },
+  "rateLimitHint": {
+    "message": "限制 webhook 请求频率防止过载（例如：60000毫秒内最多100个请求 = 1分钟）",
+    "description": "Rate limit hint"
+  },
+  "batchMode": {
+    "message": "批处理模式",
+    "description": "Batch mode section title"
+  },
+  "enableBatchMode": {
+    "message": "启用批处理模式",
+    "description": "Enable batch mode checkbox"
+  },
+  "batchMaxSize": {
+    "message": "最大批次大小",
+    "description": "Batch max size label"
+  },
+  "batchMaxWait": {
+    "message": "最大等待时间（毫秒）",
+    "description": "Batch max wait label"
+  },
+  "batchModeHint": {
+    "message": "队列 API 调用并批量发送以减少网络开销",
+    "description": "Batch mode hint"
+  },
+  "batchModeWarning": {
+    "message": "批量发送时使用统一结构：{ source, batchSize, capturedAt, items: [...] }",
+    "description": "Batch mode warning"
+  },
+  "permAllAuthorized": {
+    "message": "所有已配置的站点与 Webhook 均已授权",
+    "description": "Permission status when nothing is missing"
+  },
+  "permDialogTitle": {
+    "message": "授权访问",
+    "description": "Permission dialog title"
+  },
+  "permDialogMessage": {
+    "message": "以下域名需要授权，确认后将依次请求。",
+    "description": "Permission dialog message"
+  },
+  "permConfirm": {
+    "message": "开始授权",
+    "description": "Permission dialog confirm button"
+  },
+  "permGranted": {
+    "message": "已授权",
+    "description": "Prefix shown after a successful permission request"
+  },
+  "permDenied": {
+    "message": "已取消授权",
+    "description": "Prefix shown when the user declines"
+  },
+  "permFailed": {
+    "message": "授权失败",
+    "description": "Prefix shown when the request throws"
+  },
+  "permSaveNeedsPermission": {
+    "message": "配置已保存，但以下域名尚未授权",
+    "description": "Shown after saving while host permissions are missing"
+  },
+  "permKindSite": {
+    "message": "被监控站点",
+    "description": "Permission kind label"
+  },
+  "permKindWebhook": {
+    "message": "Webhook 端点",
+    "description": "Permission kind label"
+  },
+  "tabPermissions": {
+    "message": "权限管理",
+    "description": "Permissions tab label"
+  },
+  "permSectionTitle": {
+    "message": "权限管理",
+    "description": "Permissions section heading"
+  },
+  "permGrantButton": {
+    "message": "授权新网站",
+    "description": "Button that starts the permission flow"
+  },
+  "permRefreshButton": {
+    "message": "刷新列表",
+    "description": "Button that reloads the granted permissions list"
+  },
+  "permDescription": {
+    "message": "这里列出扩展可能访问的所有域名。你可以单独撤销任意一项，包括删除配置后仍然保留的权限。",
+    "description": "Explanation shown above the permissions list"
+  },
+  "permEmptyState": {
+    "message": "暂无授权的网站权限",
+    "description": "Empty state of the permissions list"
+  },
+  "permConfiguredBadge": {
+    "message": "已配置",
+    "description": "Badge: this host belongs to a configured site"
+  },
+  "permUnconfiguredBadge": {
+    "message": "未配置",
+    "description": "Badge: permission kept but no site uses it"
+  },
+  "permGrantedPatterns": {
+    "message": "已授权访问模式",
+    "description": "Prefix before the match patterns of a granted permission"
+  },
+  "permRevokeButton": {
+    "message": "撤销授权",
+    "description": "Revoke permission button"
+  },
+  "permLoadFailed": {
+    "message": "加载权限列表失败",
+    "description": "Error prefix when the permissions list cannot be loaded"
+  },
+  "permRevokeTitle": {
+    "message": "撤销授权",
+    "description": "Revoke confirmation dialog title"
+  },
+  "permRevokeMessage": {
+    "message": "确定要撤销 $DOMAIN$ 的访问权限吗？\n\n撤销后将无法监听该网站的 API。",
+    "description": "Revoke confirmation dialog message",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "permRevokeConfirm": {
+    "message": "确定撤销",
+    "description": "Revoke confirmation button"
+  },
+  "permRevoked": {
+    "message": "已撤销授权",
+    "description": "Success prefix after revoking a permission"
+  },
+  "permRevokeFailed": {
+    "message": "撤销授权失败",
+    "description": "Prefix when chrome.permissions.remove returns false"
+  },
+  "permRevokeError": {
+    "message": "撤销授权异常",
+    "description": "Prefix when revoking throws"
+  },
+  "msgClearStatsFailed": {
+    "message": "清空统计失败",
+    "description": "Popup error when clearing statistics fails"
+  },
+  "loading": {
+    "message": "加载中...",
+    "description": "Generic loading placeholder"
+  },
+  "webhookUrlLabel": {
+    "message": "URL：",
+    "description": "Webhook URL field label"
+  },
+  "advancedFeatures": {
+    "message": "🚀 高级功能",
+    "description": "Collapsible advanced options summary"
+  },
+  "msgApiNotFound": {
+    "message": "未找到该接口",
+    "description": "Error shown when the edited API cannot be located"
+  }
+}

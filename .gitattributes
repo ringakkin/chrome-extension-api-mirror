@@ -1,0 +1,10 @@
+# Normalise line endings so Windows and Unix checkouts produce identical diffs
+* text=auto eol=lf
+
+# Binaries must never be converted
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary

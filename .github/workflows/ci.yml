@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check (all extension scripts)
+        run: |
+          set -e
+          for f in service-worker.js content-main.js content-bridge.js i18n.js config/config.js popup/popup.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: Validate JSON files
+        run: |
+          node -e "
+            const fs = require('fs');
+            const files = ['manifest.json', '_locales/en/messages.json', '_locales/zh_CN/messages.json'];
+            for (const f of files) { JSON.parse(fs.readFileSync(f, 'utf8')); console.log('ok', f); }
+          "
+
+      - name: Validate manifest is loadable
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+            const required = ['manifest_version', 'name', 'version'];
+            for (const k of required) if (!(k in m)) { console.error('manifest.json missing ' + k); process.exit(1); }
+            if (m.manifest_version !== 3) { console.error('expected manifest_version 3'); process.exit(1); }
+            for (const f of [m.background?.service_worker, m.action?.default_popup, m.options_page].filter(Boolean)) {
+              if (!fs.existsSync(f)) { console.error('manifest references missing file: ' + f); process.exit(1); }
+            }
+            console.log('manifest ok');
+          "
+
+      - name: Check i18n catalogs
+        run: node .github/scripts/check-locales.js
+
+      - name: Behaviour tests
+        run: node tests/run.js

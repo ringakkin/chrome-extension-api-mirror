@@ -12,7 +12,10 @@
         "48": "logo/logo-48.png",
         "128": "logo/logo-128.png"
     },
-    "options_page": "config/config.html",
+    "options_ui": {
+        "page": "config/config.html",
+        "open_in_tab": true
+    },
     "action": {
         "default_title": "API Mirror",
         "default_popup": "popup/popup.html"

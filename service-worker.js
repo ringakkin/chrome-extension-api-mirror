@@ -4,11 +4,6 @@
 
 // Shared configuration
 const DEBUG_MODE = false;
-const PRODUCTION_MODE = true;
-
-if (!PRODUCTION_MODE) {
-    console.log("[API Mirror] Service worker initialized");
-}
 
 function debugLog(...args) {
     if (DEBUG_MODE) {

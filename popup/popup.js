@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div>${escapeHtml(api.domain)}</div>
                         <div class="stats-url-text">${escapeHtml(api.url)}</div>
                     </div>
-                    <div class="stats-col stats-count">${api.count}</div>
+                    <div class="stats-col stats-count">${escapeHtml(String(api.count ?? 0))}</div>
                 </div>
             `;
             

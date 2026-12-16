@@ -420,10 +420,12 @@ const batchQueues = new Map(); // key: webhookId, value: { items: [], timer: tim
 // the remaining wait time.
 
 const BATCH_STORAGE_KEY = 'pendingBatches';
+const BATCH_ALARM_NAME = 'api-mirror-batch-flush';
 const BATCH_PERSIST_BYTE_LIMIT = 2 * 1024 * 1024; // stay well inside the local quota
 const BATCH_DEFAULT_WAIT_MS = 5000;
 
 let _batchPersistTimer = null;
+let _batchRestorePromise = null;
 
 // Debounced: a burst of captures produces one write instead of one per item.
 function scheduleBatchPersist() {
@@ -449,10 +451,39 @@ function serializeBatchQueues() {
             webhook: queue.webhook || null,
             maxWaitMs: queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS,
             retryCount: queue._retryCount || 0,
-            savedAt: Date.now()
+            savedAt: queue.savedAt || Date.now(),
+            dueAt: typeof queue._dueAt === 'number' ? queue._dueAt : null
         });
     }
     return entries;
+}
+
+// MV3 service workers can be terminated while a batch wait timer is pending.
+// chrome.alarms wakes the worker back up; the top-level restore path re-arms the
+// remaining wait. setTimeout stays as the fast path while the worker is alive.
+function scheduleBatchAlarmForQueues() {
+    if (!chrome.alarms) return;
+    try {
+        let earliest = Infinity;
+        for (const queue of batchQueues.values()) {
+            if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
+            const dueAt = typeof queue._dueAt === 'number'
+                ? queue._dueAt
+                : Date.now() + (queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS);
+            if (dueAt < earliest) earliest = dueAt;
+        }
+        if (earliest === Infinity) {
+            const cleared = chrome.alarms.clear(BATCH_ALARM_NAME);
+            if (cleared && typeof cleared.catch === 'function') cleared.catch(() => {});
+        } else {
+            const created = chrome.alarms.create(BATCH_ALARM_NAME, {
+                when: Math.max(Date.now() + 1000, earliest)
+            });
+            if (created && typeof created.catch === 'function') created.catch(() => {});
+        }
+    } catch (err) {
+        debugLog('Failed to schedule batch alarm:', err.message);
+    }
 }
 
 async function persistBatchQueues() {
@@ -460,6 +491,7 @@ async function persistBatchQueues() {
         const entries = serializeBatchQueues();
         if (entries.length === 0) {
             await chrome.storage.local.remove(BATCH_STORAGE_KEY);
+            if (typeof scheduleBatchAlarmForQueues === 'function') scheduleBatchAlarmForQueues();
             return;
         }
 
@@ -476,6 +508,7 @@ async function persistBatchQueues() {
         }
 
         await chrome.storage.local.set(payload);
+        if (typeof scheduleBatchAlarmForQueues === 'function') scheduleBatchAlarmForQueues();
     } catch (error) {
         console.error('[API Mirror] Failed to persist pending batches:', error.message);
     }
@@ -502,13 +535,17 @@ async function restoreBatchQueues() {
             if (batchQueues.has(entry.key)) continue;
 
             const maxWaitMs = entry.maxWaitMs || BATCH_DEFAULT_WAIT_MS;
-            const age = Math.max(0, now - (entry.savedAt || now));
+            const savedAt = entry.savedAt || now;
+            const dueAt = typeof entry.dueAt === 'number' ? entry.dueAt : savedAt + maxWaitMs;
+            const delay = Math.max(0, dueAt - now);
             const queue = {
                 items: entry.items,
                 timer: null,
                 webhook: entry.webhook,
                 extraParams: entry.extraParams || null,
                 maxWaitMs: maxWaitMs,
+                savedAt: savedAt,
+                _dueAt: now + delay,
                 _retryCount: entry.retryCount || 0
             };
             batchQueues.set(entry.key, queue);
@@ -517,13 +554,14 @@ async function restoreBatchQueues() {
                 flushBatch(entry.key, queue.webhook).catch(err => {
                     console.error('[API Mirror] Restored batch flush error:', err.message);
                 });
-            }, Math.max(0, maxWaitMs - age));
+            }, delay);
             restored++;
         }
 
         if (restored > 0) {
             debugLog(`Restored ${restored} pending batch queue(s) from storage`);
         }
+        if (typeof scheduleBatchAlarmForQueues === 'function') scheduleBatchAlarmForQueues();
     } catch (error) {
         console.error('[API Mirror] Failed to restore pending batches:', error.message);
     }
@@ -536,6 +574,16 @@ async function restoreBatchQueues() {
  * @param {object} batchConfig - Batch settings { enabled, maxSize, maxWaitMs }
  */
 async function processBatchOrSend(capturedData, webhook, batchConfig, extraParams = null) {
+    // The worker may just have been woken by a new capture; wait for the
+    // persisted queues to be restored before touching the map so old items are
+    // merged into the same queue instead of being overwritten.
+    if (_batchRestorePromise) {
+        try {
+            await _batchRestorePromise;
+        } catch (_) {}
+        _batchRestorePromise = null;
+    }
+
     if (!batchConfig || !batchConfig.enabled) {
         // No batching, send immediately
         return forwardToWebhook(capturedData, webhook, 0, extraParams);
@@ -553,7 +601,15 @@ async function processBatchOrSend(capturedData, webhook, batchConfig, extraParam
     let queue = batchQueues.get(key);
     
     if (!queue) {
-        queue = { items: [], timer: null, webhook: webhook, extraParams: extraParams, maxWaitMs: maxWaitMs };
+        queue = {
+            items: [],
+            timer: null,
+            webhook: webhook,
+            extraParams: extraParams,
+            maxWaitMs: maxWaitMs,
+            savedAt: Date.now(),
+            _dueAt: 0
+        };
         batchQueues.set(key, queue);
     }
     queue.maxWaitMs = maxWaitMs;
@@ -577,6 +633,8 @@ async function processBatchOrSend(capturedData, webhook, batchConfig, extraParam
     } else {
         // Set timer to flush after maxWaitMs
         // CRITICAL: Wrap async function in error handler
+        queue.savedAt = Date.now();
+        queue._dueAt = queue.savedAt + maxWaitMs;
         queue.timer = setTimeout(() => {
             flushBatch(key, webhook).catch(err => {
                 console.error('[API Mirror] Batch flush error (timer):', err.message);
@@ -720,6 +778,8 @@ async function flushBatch(key, webhook) {
                 // flushBatch would drop the query params.
                 extraParams: (existingQueue && existingQueue.extraParams) || extraParams || null,
                 maxWaitMs: 3000, // matches the retry delay below
+                savedAt: Date.now(),
+                _dueAt: Date.now() + 3000,
                 _retryCount: retryCount + 1
             };
             batchQueues.set(key, retryQueue);
@@ -760,6 +820,7 @@ function needsMigration(config) {
 // CRITICAL: Mutex lock to prevent concurrent registration
 // Fixes race condition when multiple config updates happen quickly
 let isRegisteringScripts = false;
+let registrationPending = false;
 
 /**
  * Check if we have host permissions for a specific domain
@@ -897,7 +958,8 @@ async function registerContentScriptsForSite(site) {
 async function registerAllContentScripts() {
     // CRITICAL: Mutex lock to prevent concurrent calls
     if (isRegisteringScripts) {
-        debugLog('Script registration already in progress, skipping');
+        registrationPending = true;
+        debugLog('Script registration already in progress, queued a follow-up pass');
         return;
     }
     
@@ -932,6 +994,10 @@ async function registerAllContentScripts() {
     } finally {
         // CRITICAL: Always release the lock
         isRegisteringScripts = false;
+        if (registrationPending) {
+            registrationPending = false;
+            registerAllContentScripts();
+        }
     }
 }
 
@@ -1071,8 +1137,21 @@ chrome.runtime.onStartup.addListener(async () => {
     await registerAllContentScripts();
 });
 
+// Dynamic registered scripts depend on host permissions, so re-sync whenever the
+// user grants or revokes access from Chrome's site controls as well.
+if (chrome.permissions && chrome.permissions.onAdded) {
+    chrome.permissions.onAdded.addListener(() => {
+        registerAllContentScripts();
+    });
+    chrome.permissions.onRemoved.addListener(() => {
+        registerAllContentScripts();
+    });
+}
+
 // Unified message listener
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (!message || typeof message !== 'object') return;
+
     // Handle captured API data
     if (message.type === 'API_CAPTURED') {
         handleCapturedAPI(message.data, sendResponse);
@@ -1882,8 +1961,35 @@ async function logDelivery(webhookName, webhookUrl, sourceUrl, status, duration,
     _scheduleStatsFlush();
 }
 
+// Wake up suspended workers so queued batches are flushed on time instead of
+// waiting for an unrelated event to restart the service worker.
+chrome.alarms.onAlarm.addListener((alarm) => {
+    if (!alarm || alarm.name !== BATCH_ALARM_NAME) return;
+    (async () => {
+        if (_batchRestorePromise) {
+            try {
+                await _batchRestorePromise;
+            } catch (_) {}
+        }
+        const now = Date.now();
+        for (const [key, queue] of Array.from(batchQueues.entries())) {
+            if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
+            const dueAt = typeof queue._dueAt === 'number' ? queue._dueAt : 0;
+            if (dueAt > now + 1000) continue;
+            if (queue.timer) {
+                clearTimeout(queue.timer);
+                queue.timer = null;
+            }
+            flushBatch(key, queue.webhook).catch(err => {
+                console.error('[API Mirror] Alarm batch flush error:', err.message);
+            });
+        }
+        if (batchQueues.size > 0) scheduleBatchAlarmForQueues();
+    })();
+});
+
 // Rebuild any batch queues a previous worker instance left behind
-restoreBatchQueues();
+_batchRestorePromise = restoreBatchQueues();
 
 debugLog("Service worker ready");
 

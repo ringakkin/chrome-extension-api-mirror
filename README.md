@@ -11,7 +11,7 @@ A powerful Chrome Extension (Manifest V3) that mirrors API requests from **any w
 
 ## 🛡️ Core Principles
 
-> **"绝对不能影响原网站的运行" - Site functionality is never affected**
+> **"Never affect the host website" - Site functionality is never affected**
 
 This extension is built on three non-negotiable principles:
 
@@ -438,6 +438,7 @@ Full details: [privacy-policy.html](privacy-policy.html)
 - **`storage`** - Save your configuration locally
 - **`tabs`** - Detect which sites you're visiting
 - **`scripting`** - Inject monitoring scripts dynamically
+- **`alarms`** - Wake the service worker to flush queued batch captures
 - **`optional_host_permissions`** - Request access only for sites you configure
 
 ### 🛡️ Built-in Security Features

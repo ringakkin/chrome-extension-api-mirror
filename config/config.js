@@ -200,8 +200,8 @@ async function loadPermissionsList() {
         const configuredDomains = new Set();
         config.sites.forEach(site => {
             if (site && site.domain) {
-                const domain = site.domain.replace(/^https?:\/\//, '').replace(/\/$/, '');
-                configuredDomains.add(domain);
+                const domain = normalizeDomain(site.domain);
+                if (domain) configuredDomains.add(domain);
             }
         });
         
@@ -223,14 +223,14 @@ async function loadPermissionsList() {
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
                             </svg>
-                            <strong style="font-size: 14px;">${domain}</strong>
+                            <strong style="font-size: 14px;">${escapeHtml(domain)}</strong>
                             ${statusBadge}
                         </div>
                         <div style="color: #64748b; font-size: 12px; margin-top: 4px; margin-left: 24px;">
-                            ${i18n.t('permGrantedPatterns')}: *://${domain}/*, *://*.${domain}/*
+                            ${i18n.t('permGrantedPatterns')}: *://${escapeHtml(domain)}/*, *://*.${escapeHtml(domain)}/*
                         </div>
                     </div>
-                    <button class="btn-danger revoke-permission-btn" data-domain="${domain}" style="padding: 6px 12px; font-size: 13px;">
+                    <button class="btn-danger revoke-permission-btn" data-domain="${escapeHtml(domain)}" style="padding: 6px 12px; font-size: 13px;">
                         ${i18n.t('permRevokeButton')}
                     </button>
                 </div>
@@ -812,13 +812,13 @@ function renderWebhooks() {
                     </div>
                 </div>
                 <div class="item-actions">
-                    <button class="btn-icon btn-edit" data-webhook-id="${webhook.id}" title="${i18n.t('btnEdit')}">
+                    <button class="btn-icon btn-edit" data-webhook-id="${escapeHtml(webhook.id)}" title="${i18n.t('btnEdit')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                             <path d="m15 5 4 4"/>
                         </svg>
                     </button>
-                    <button class="btn-icon btn-delete" data-webhook-id="${webhook.id}" title="${i18n.t('btnDelete')}">
+                    <button class="btn-icon btn-delete" data-webhook-id="${escapeHtml(webhook.id)}" title="${i18n.t('btnDelete')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -1079,13 +1079,13 @@ function renderSites() {
                 </div>
             </div>
             <div class="item-actions">
-                <button class="btn-icon btn-edit" data-site-id="${site.id}" title="${i18n.t('btnEdit')}">
+                <button class="btn-icon btn-edit" data-site-id="${escapeHtml(site.id)}" title="${i18n.t('btnEdit')}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                         <path d="m15 5 4 4"/>
                     </svg>
                 </button>
-                <button class="btn-icon btn-delete" data-site-id="${site.id}" title="${i18n.t('btnDelete')}">
+                <button class="btn-icon btn-delete" data-site-id="${escapeHtml(site.id)}" title="${i18n.t('btnDelete')}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 6h18"/>
                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -1197,13 +1197,13 @@ function renderSiteAPIs(apis) {
                     ${webhookDetails}
                 </div>
                 <div class="item-actions">
-                    <button class="btn-icon btn-edit btn-small" data-api-id="${api.id}" title="${i18n.t('btnEdit')}">
+                    <button class="btn-icon btn-edit btn-small" data-api-id="${escapeHtml(api.id)}" title="${i18n.t('btnEdit')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                             <path d="m15 5 4 4"/>
                         </svg>
                     </button>
-                    <button class="btn-icon btn-delete btn-small" data-api-id="${api.id}" title="${i18n.t('btnDelete')}">
+                    <button class="btn-icon btn-delete btn-small" data-api-id="${escapeHtml(api.id)}" title="${i18n.t('btnDelete')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"/>
                             <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -1705,7 +1705,7 @@ function renderSavedWebhooksSelect() {
     }
     
     select.innerHTML = config.savedWebhooks.map(w => 
-        `<option value="${w.id}">${escapeHtml(w.name)} - ${escapeHtml(w.url.substring(0, 40))}...</option>`
+        `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} - ${escapeHtml(w.url.substring(0, 40))}...</option>`
     ).join('');
     
     // Show details of first config
@@ -1965,7 +1965,7 @@ function renderStats(siteStats, periodSiteCounts, periodTotal) {
                 <div class="stats-api-item">
                     <div class="stats-api-url">${escapeHtml(apiUrl)}</div>
                     <div style="display: flex; align-items: center;">
-                        <div class="stats-api-count">${apiData.count}</div>
+                        <div class="stats-api-count">${escapeHtml(String(apiData.count ?? 0))}</div>
                         <div class="stats-api-time">${time}</div>
                     </div>
                 </div>
@@ -1997,15 +1997,23 @@ async function clearStats() {
     
     if (!confirmed) return;
     
-    await chrome.storage.local.set({ 
-        captureStats: {
-            totalCount: 0,
-            lastCaptureTime: null,
-            siteStats: {}
-        }
+    const response = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: 'CLEAR_STATS' }, (resp) => {
+            if (chrome.runtime.lastError) {
+                console.warn('[Config] CLEAR_STATS failed:', chrome.runtime.lastError.message);
+                resolve(null);
+            } else {
+                resolve(resp);
+            }
+        });
     });
-    showMessage(i18n.t('msgStatisticsCleared'), 'success');
-    loadStats();
+
+    if (response && response.success) {
+        showMessage(i18n.t('msgStatisticsCleared'), 'success');
+        loadStats();
+    } else {
+        showMessage('Failed to clear statistics', 'error');
+    }
 }
 
 // ========== Utility Functions ==========
@@ -2165,9 +2173,13 @@ function clearSiteModal() {
 }
 
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
 function getMatchTypeLabel(matchType) {
@@ -2242,8 +2254,17 @@ async function testWebhookConnection(url, headersText) {
 
 // Load delivery logs
 async function loadLogs() {
-    const result = await chrome.storage.local.get('deliveryLogs');
-    renderLogs(result.deliveryLogs || []);
+    const response = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: 'GET_LOGS' }, (resp) => {
+            if (chrome.runtime.lastError) {
+                console.warn('[Config] GET_LOGS failed:', chrome.runtime.lastError.message);
+                resolve(null);
+            } else {
+                resolve(resp);
+            }
+        });
+    });
+    renderLogs((response && response.logs) || []);
 }
 
 // Render delivery logs
@@ -2286,7 +2307,7 @@ function renderLogs(logs) {
                 <td title="${escapeHtml(sourceUrl)}">${escapeHtml(sourceUrl.length > 40 ? '...' + sourceUrl.substr(-37) : sourceUrl)}</td>
                 <td title="${escapeHtml(webhookUrl)}">${escapeHtml(log.webhookName)}</td>
                 <td><span class="status-badge ${statusClass}">${escapeHtml(String(statusText))}</span></td>
-                <td>${log.duration}ms</td>
+                <td>${escapeHtml(String(log.duration ?? 0))}ms</td>
             </tr>
         `;
     });
@@ -2306,9 +2327,23 @@ async function clearLogs() {
     
     if (!confirmed) return;
     
-    await chrome.storage.local.set({ deliveryLogs: [] });
-    showMessage(i18n.t('msgLogsCleared'), 'success');
-    loadLogs();
+    const response = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: 'CLEAR_LOGS' }, (resp) => {
+            if (chrome.runtime.lastError) {
+                console.warn('[Config] CLEAR_LOGS failed:', chrome.runtime.lastError.message);
+                resolve(null);
+            } else {
+                resolve(resp);
+            }
+        });
+    });
+
+    if (response && response.success) {
+        showMessage(i18n.t('msgLogsCleared'), 'success');
+        loadLogs();
+    } else {
+        showMessage('Failed to clear logs', 'error');
+    }
 }
 
 // ============================================================================
@@ -2430,6 +2465,26 @@ async function importConfiguration(file) {
                 captureStats: importData.stats.captureStats
             });
         }
+        
+        // Ask the service worker to refresh its cache and re-register the
+        // dynamic content scripts for the imported sites.
+        await new Promise((resolve) => {
+            chrome.runtime.sendMessage({
+                type: 'UPDATE_CONFIG',
+                config: {
+                    savedWebhooks: configToImport.savedWebhooks,
+                    webhooks: configToImport.savedWebhooks,
+                    sites: configToImport.sites,
+                    globalConfig: configToImport.globalConfig,
+                    configVersion: 2
+                }
+            }, (resp) => {
+                if (chrome.runtime.lastError) {
+                    console.warn('[Config] UPDATE_CONFIG after import failed:', chrome.runtime.lastError.message);
+                }
+                resolve();
+            });
+        });
         
         showMessage(i18n.t('msgImportSuccess') || 'Configuration imported successfully', 'success');
         

@@ -23,7 +23,8 @@
     "permissions": [
         "storage",
         "tabs",
-        "scripting"
+        "scripting",
+        "alarms"
     ],
     "optional_host_permissions": [
         "<all_urls>"

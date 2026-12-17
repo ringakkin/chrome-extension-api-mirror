@@ -910,5 +910,47 @@
   "msgApiNotFound": {
     "message": "API not found",
     "description": "Error shown when the edited API cannot be located"
+  },
+  "btnMoveUp": {
+    "message": "Move Up",
+    "description": "Tooltip for moving a webhook target up"
+  },
+  "btnMoveDown": {
+    "message": "Move Down",
+    "description": "Tooltip for moving a webhook target down"
+  },
+  "msgUnnamed": {
+    "message": "Unnamed",
+    "description": "Fallback name for a saved webhook without a name"
+  },
+  "msgSaveFailed": {
+    "message": "Failed to save configuration",
+    "description": "Error shown when updating the service worker configuration fails"
+  },
+  "msgTesting": {
+    "message": "Testing...",
+    "description": "Button label while a webhook test request is in flight"
+  },
+  "msgClearLogsFailed": {
+    "message": "Failed to clear logs",
+    "description": "Error shown when clearing delivery logs fails"
+  },
+  "permAllUrls": {
+    "message": "All URLs",
+    "description": "Label for the broad host permission covering every URL"
+  },
+  "permRevokeAllUrlsMessage": {
+    "message": "Revoke access to all URLs?\n\nThe extension will stop monitoring sites and sending webhooks until access is granted again.",
+    "description": "Confirmation message when revoking the broad all-URLs permission"
+  },
+  "permWebhookNeedsPermission": {
+    "message": "Webhook host $HOST$ is not authorized yet. Grant it in the Permissions tab so deliveries are not blocked.",
+    "description": "Warning shown when a webhook host lacks host permission",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "hooks.example.com"
+      }
+    }
   }
 }

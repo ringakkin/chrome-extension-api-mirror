@@ -267,7 +267,7 @@ Add `batchMode` object to your webhook configuration:
 - ❌ **Critical monitoring** - Batching adds latency
 
 ### Important Notes:
-- Batch queue is **in-memory** (lost on service worker restart)
+- Batch queues are **persisted** to `chrome.storage.local` (`pendingBatches`) and restored when the service worker restarts; in-flight sends stay persisted until they resolve so a worker crash retries the batch (at-least-once delivery, duplicates possible)
 - Batch payload shape: `{ source, batchSize, capturedAt, items: [...] }`
 - Rate limiting is applied to **batch sends**, not individual items
 

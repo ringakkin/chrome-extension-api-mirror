@@ -3,7 +3,7 @@
     "name": "__MSG_extName__",
     "description": "__MSG_extDescription__",
     "default_locale": "en",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "minimum_chrome_version": "111",
     "homepage_url": "https://github.com/ringakkin/chrome-extension-api-mirror",
     "short_name": "API Mirror",
@@ -17,7 +17,7 @@
         "open_in_tab": true
     },
     "action": {
-        "default_title": "API Mirror",
+        "default_title": "__MSG_extName__",
         "default_popup": "popup/popup.html"
     },
     "permissions": [

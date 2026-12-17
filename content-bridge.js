@@ -2,9 +2,11 @@
     'use strict';
 
     // Protocol: { t: 9=handshake_ack, 0=config_request, 1=config_response, 2=captured_data }
-    const MAX_HANDSHAKE_ATTEMPTS = 5;
+    const MAX_HANDSHAKE_ATTEMPTS = 15;
+    const MAX_RETRY_DELAY_MS = 1000;
     let _attempt = 0;
     let _connected = false;
+    let _retryTimer = null;
 
     // STEALTH: the handshake carries NO identifiable data — only a transferred port.
     // Page scripts can see { data: null, ports: [MessagePort] } and nothing else.
@@ -30,6 +32,10 @@
                 if (msg.t === 9) {
                     acked = true;
                     _connected = true;
+                    if (_retryTimer) {
+                        clearTimeout(_retryTimer);
+                        _retryTimer = null;
+                    }
                     return;
                 }
 
@@ -60,12 +66,30 @@
         }
 
         if (_attempt < MAX_HANDSHAKE_ATTEMPTS) {
-            setTimeout(() => {
+            _retryTimer = setTimeout(() => {
+                _retryTimer = null;
                 if (acked || _connected) return;
                 try { port.close(); } catch (_) {}
                 handshake();
-            }, 120 * _attempt);
+            }, Math.min(MAX_RETRY_DELAY_MS, 120 * _attempt));
         }
+    }
+
+    // If the page was busy or restored from the back-forward cache, give the
+    // handshake another chance once the retry budget has been exhausted.
+    function retryHandshakeIfNeeded() {
+        if (_connected || _retryTimer) return;
+        _attempt = 0;
+        handshake();
+    }
+
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('pageshow', retryHandshakeIfNeeded);
+    }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') retryHandshakeIfNeeded();
+        });
     }
 
     // Fetch site config from service worker and send back via port

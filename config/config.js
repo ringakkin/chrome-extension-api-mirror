@@ -139,7 +139,7 @@ async function saveConfig(showToast = true) {
         if (chrome.runtime.lastError) {
             console.error('[Config] Failed to update service worker:', chrome.runtime.lastError.message);
             if (showToast) {
-                showMessage('Failed to save configuration', 'error');
+                showMessage(i18n.t('msgSaveFailed'), 'error');
             }
             return;
         }
@@ -158,6 +158,12 @@ async function saveConfig(showToast = true) {
                 showMessage(`${i18n.t('permSaveNeedsPermission')}: ${missing.join(', ')}`, 'warning');
             }, 1200);
         }
+        const missingWebhooks = response && response.webhooksNeedingPermission;
+        if (Array.isArray(missingWebhooks) && missingWebhooks.length > 0) {
+            setTimeout(() => {
+                showMessage(i18n.t('permWebhookNeedsPermission', [missingWebhooks.join(', ')]), 'warning');
+            }, 4200);
+        }
     });
 }
 
@@ -170,18 +176,9 @@ async function loadPermissionsList() {
         // Get all permissions
         const allPermissions = await chrome.permissions.getAll();
         const origins = allPermissions.origins || [];
+        const summary = summarizePermissionOrigins(origins);
         
-        // Extract unique domains from origins
-        const domains = new Set();
-        origins.forEach(origin => {
-            // Extract domain from origin pattern like *://example.com/*
-            const match = origin.match(/\*:\/\/(\*\.)?([^\/]+)\/\*/);
-            if (match) {
-                domains.add(match[2]);
-            }
-        });
-        
-        if (domains.size === 0) {
+        if (summary.allUrls.length === 0 && summary.domains.length === 0) {
             container.innerHTML = `
                 <div style="padding: 40px; text-align: center; color: #94a3b8;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 16px; opacity: 0.5;">
@@ -207,15 +204,13 @@ async function loadPermissionsList() {
         
         // Build permission items
         let html = '';
-        const sortedDomains = Array.from(domains).sort();
-        
-        sortedDomains.forEach(domain => {
-            const isConfigured = configuredDomains.has(domain);
+        const renderRow = (key, label, grantedOrigins, configured) => {
+            const isConfigured = configured === null ? false : configured;
             const statusBadge = isConfigured 
                 ? `<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 10px;">${i18n.t('permConfiguredBadge')}</span>`
                 : `<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 10px;">${i18n.t('permUnconfiguredBadge')}</span>`;
-            
-            html += `
+            const originsJson = escapeHtml(JSON.stringify(grantedOrigins));
+            return `
                 <div class="site-item" style="display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px;">
                     <div style="flex: 1;">
                         <div style="display: flex; align-items: center;">
@@ -223,19 +218,29 @@ async function loadPermissionsList() {
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
                             </svg>
-                            <strong style="font-size: 14px;">${escapeHtml(domain)}</strong>
+                            <strong style="font-size: 14px;">${escapeHtml(label)}</strong>
                             ${statusBadge}
                         </div>
                         <div style="color: #64748b; font-size: 12px; margin-top: 4px; margin-left: 24px;">
-                            ${i18n.t('permGrantedPatterns')}: *://${escapeHtml(domain)}/*, *://*.${escapeHtml(domain)}/*
+                            ${i18n.t('permGrantedPatterns')}: ${escapeHtml(grantedOrigins.join(', '))}
                         </div>
                     </div>
-                    <button class="btn-danger revoke-permission-btn" data-domain="${escapeHtml(domain)}" style="padding: 6px 12px; font-size: 13px;">
+                    <button class="btn-danger revoke-permission-btn" data-domain="${escapeHtml(key)}" data-origins="${originsJson}" style="padding: 6px 12px; font-size: 13px;">
                         ${i18n.t('permRevokeButton')}
                     </button>
                 </div>
             `;
-        });
+        };
+
+        if (summary.allUrls.length > 0) {
+            html += renderRow(ALL_URLS_PERMISSION_KEY, i18n.t('permAllUrls'), summary.allUrls, null);
+        }
+        summary.domains
+            .slice()
+            .sort((a, b) => a.domain.localeCompare(b.domain))
+            .forEach(entry => {
+                html += renderRow(entry.domain, entry.domain, entry.origins, configuredDomains.has(entry.domain));
+            });
         
         container.innerHTML = html;
         
@@ -243,7 +248,13 @@ async function loadPermissionsList() {
         container.querySelectorAll('.revoke-permission-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const domain = btn.getAttribute('data-domain');
-                revokePermissionByDomain(domain);
+                let grantedOrigins = null;
+                try {
+                    grantedOrigins = JSON.parse(btn.getAttribute('data-origins') || 'null');
+                } catch (_) {
+                    grantedOrigins = null;
+                }
+                revokePermissionByDomain(domain, grantedOrigins);
             });
         });
         
@@ -335,10 +346,7 @@ async function grantNewPermission() {
     for (const entry of missing) {
         // Only root domains get the subdomain wildcard — matches the pattern
         // registration in the service worker. Webhooks need their exact origin.
-        const needsWildcard = entry.kind !== 'webhook'
-            && entry.host.includes('.')
-            && entry.host.split('.').length === 2
-            && !/^\d{1,3}(\.\d{1,3}){3}$/.test(entry.host);
+        const needsWildcard = entry.kind !== 'webhook' && isRootDomain(entry.host);
         origins.push(`*://${entry.host}/*`);
         if (needsWildcard) {
             origins.push(`*://*.${entry.host}/*`);
@@ -378,11 +386,15 @@ async function grantNewPermission() {
     }, 500);
 }
 
-// Revoke permission for a specific domain
-async function revokePermissionByDomain(domain) {
+// Revoke permission for a specific domain (or the broad all-URLs grant)
+async function revokePermissionByDomain(domain, grantedOrigins) {
+    const isAllUrls = domain === ALL_URLS_PERMISSION_KEY;
+    const displayName = isAllUrls ? i18n.t('permAllUrls') : domain;
     const confirmed = await showConfirmDialog({
         title: i18n.t('permRevokeTitle'),
-        message: i18n.t('permRevokeMessage', [domain]),
+        message: isAllUrls
+            ? i18n.t('permRevokeAllUrlsMessage')
+            : i18n.t('permRevokeMessage', [displayName]),
         confirmText: i18n.t('permRevokeConfirm'),
         cancelText: i18n.t('btnCancel'),
         confirmType: 'danger'
@@ -390,23 +402,46 @@ async function revokePermissionByDomain(domain) {
     
     if (!confirmed) return;
     
-    const origins = [`*://${domain}/*`, `*://*.${domain}/*`];
+    const origins = Array.isArray(grantedOrigins) && grantedOrigins.length > 0
+        ? grantedOrigins
+        : [`*://${domain}/*`, `*://*.${domain}/*`];
     
     try {
         const removed = await chrome.permissions.remove({ origins });
         
         if (removed) {
-            showMessage(`${i18n.t('permRevoked')}: ${domain}`, 'success');
+            showMessage(`${i18n.t('permRevoked')}: ${displayName}`, 'success');
             // Reload permissions list
             setTimeout(() => {
                 loadPermissionsList();
             }, 500);
         } else {
-            showMessage(`${i18n.t('permRevokeFailed')}: ${domain}`, 'error');
+            showMessage(`${i18n.t('permRevokeFailed')}: ${displayName}`, 'error');
         }
     } catch (error) {
         console.error('Failed to revoke permission:', error);
         showMessage(`${i18n.t('permRevokeError')}: ${error.message}`, 'error');
+    }
+}
+
+// Ask for the webhook host permission while the save click still carries a user
+// gesture. Without it the service worker's POST is subject to CORS and fails.
+// chrome.permissions.request() resolves immediately without a prompt when the
+// origin is already granted, so no separate contains() round-trip is needed.
+async function requestWebhookHostPermission(url) {
+    const host = hostOfUrl(url);
+    if (!host) return true;
+    const origins = [`*://${host}/*`];
+    try {
+        const granted = await chrome.permissions.request({ origins });
+        if (!granted) {
+            showMessage(i18n.t('permWebhookNeedsPermission', [host]), 'warning');
+        }
+        return granted;
+    } catch (error) {
+        console.warn('[Config] Webhook permission request failed:', error.message);
+        showMessage(i18n.t('permWebhookNeedsPermission', [host]), 'warning');
+        return false;
     }
 }
 
@@ -466,121 +501,6 @@ function checkDuplicateWebhook(url, headers) {
     }
     
     return { isDuplicate: false };
-}
-
-// Security validation functions
-// Validate webhook URL to prevent SSRF attacks
-function validateWebhookURL(url) {
-    if (!url || typeof url !== 'string') {
-        return { valid: false, error: i18n.t('msgInvalidURL') || 'Invalid URL' };
-    }
-    
-    url = url.trim();
-    
-    if (url === '') {
-        return { valid: false, error: i18n.t('msgURLRequired') || 'URL is required' };
-    }
-    
-    // Check URL format
-    try {
-        const urlObj = new URL(url);
-        
-        // Only allow http and https protocols
-        if (!['http:', 'https:'].includes(urlObj.protocol)) {
-            return { 
-                valid: false, 
-                error: i18n.t('msgInvalidProtocol') || 'Only HTTP and HTTPS protocols are allowed' 
-            };
-        }
-        
-        // Prevent localhost and private IP addresses in production
-        const hostname = urlObj.hostname.toLowerCase();
-        
-        // Allow localhost only for development
-        // RFC1918 IPv4 ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
-        // Matched on four octets so hostnames like "10.example.com" are not flagged.
-        const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
-        const isPrivateIPv4 = Boolean(ipv4) && (
-            ipv4[1] === '10' ||
-            (ipv4[1] === '192' && ipv4[2] === '168') ||
-            (ipv4[1] === '172' && Number(ipv4[2]) >= 16 && Number(ipv4[2]) <= 31)
-        );
-        const isLocalhost = hostname === 'localhost' ||
-                           hostname === '127.0.0.1' ||
-                           hostname === '[::1]' ||
-                           isPrivateIPv4;
-        
-        // Warn about localhost (but don't block for development)
-        if (isLocalhost) {
-            return { 
-                valid: true, 
-                warning: i18n.t('msgLocalhostWarning') || 'Warning: Using localhost URL (only for development)'
-            };
-        }
-        
-        return { valid: true };
-        
-    } catch (error) {
-        return { 
-            valid: false, 
-            error: i18n.t('msgMalformedURL') || `Malformed URL: ${error.message}` 
-        };
-    }
-}
-
-// Validate webhook headers to prevent injection attacks
-function validateWebhookHeaders(headersText) {
-    if (!headersText || headersText.trim() === '') {
-        return { valid: true, headers: {} }; // Empty headers are valid
-    }
-    
-    try {
-        const headers = JSON.parse(headersText);
-        
-        // Must be an object
-        if (typeof headers !== 'object' || Array.isArray(headers) || headers === null) {
-            return { 
-                valid: false, 
-                error: i18n.t('msgHeadersNotObject') || 'Headers must be a JSON object' 
-            };
-        }
-        
-        // Check each header
-        for (const [key, value] of Object.entries(headers)) {
-            // Header names should be strings
-            if (typeof key !== 'string' || key.trim() === '') {
-                return { 
-                    valid: false, 
-                    error: i18n.t('msgInvalidHeaderName') || 'Invalid header name' 
-                };
-            }
-            
-            // Header values should be strings
-            if (typeof value !== 'string') {
-                return { 
-                    valid: false, 
-                    error: i18n.t('msgInvalidHeaderValue') || `Invalid header value for "${key}"` 
-                };
-            }
-            
-            // Prevent dangerous headers
-            const dangerousHeaders = ['host', 'connection', 'upgrade', 'keep-alive'];
-            if (dangerousHeaders.includes(key.toLowerCase())) {
-                return { 
-                    valid: false, 
-                    error: i18n.t('msgDangerousHeader') || `Header "${key}" is not allowed for security reasons` 
-                };
-            }
-        }
-        
-        return { valid: true, headers };
-        
-    } catch (error) {
-        return { 
-            valid: false, 
-            error: i18n.t('msgInvalidJSON') || `Invalid JSON format: ${error.message}` 
-        };
-    }
 }
 
 // Show message
@@ -939,6 +859,9 @@ async function saveWebhook() {
         return;
     }
     const headers = headersValidation.headers;
+
+    // Ask for the webhook host permission before the user gesture expires.
+    await requestWebhookHostPermission(url);
     
     const webhook = {
         id: currentEditingWebhook || generateId(),
@@ -1455,7 +1378,7 @@ function renderAPIWebhooks() {
         } else {
             const savedWebhook = config.savedWebhooks && config.savedWebhooks.find(w => w.id === wc.webhookId);
             if (savedWebhook) {
-                name = savedWebhook.name || 'Unnamed';
+                name = savedWebhook.name || i18n.t('msgUnnamed');
                 url = savedWebhook.url || '';
                 typeLabel = i18n.t('msgSaved');
                 typeClass = 'type-reference';
@@ -1477,13 +1400,13 @@ function renderAPIWebhooks() {
                     <div class="webhook-target-url">${escapeHtml(url)}</div>
                 </div>
                 <div class="webhook-target-actions">
-                    ${index > 0 ? `<button class="btn-icon btn-small btn-move-up" data-index="${index}" title="Move Up">
+                    ${index > 0 ? `<button class="btn-icon btn-small btn-move-up" data-index="${index}" title="${i18n.t('btnMoveUp')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="19" x2="12" y2="5"></line>
                             <polyline points="5 12 12 5 19 12"></polyline>
                         </svg>
                     </button>` : ''}
-                    ${index < currentAPIWebhooks.length - 1 ? `<button class="btn-icon btn-small btn-move-down" data-index="${index}" title="Move Down">
+                    ${index < currentAPIWebhooks.length - 1 ? `<button class="btn-icon btn-small btn-move-down" data-index="${index}" title="${i18n.t('btnMoveDown')}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <polyline points="19 12 12 19 5 12"></polyline>
@@ -1775,6 +1698,9 @@ async function saveWebhookTarget() {
             return;
         }
         const headers = headersValidation.headers;
+
+        // Ask for the webhook host permission before the user gesture expires.
+        await requestWebhookHostPermission(url);
         
         // Check for duplicates
         const duplicateCheck = checkDuplicateWebhook(url, headers);
@@ -2012,94 +1938,8 @@ async function clearStats() {
         showMessage(i18n.t('msgStatisticsCleared'), 'success');
         loadStats();
     } else {
-        showMessage('Failed to clear statistics', 'error');
+        showMessage(i18n.t('msgClearStatsFailed'), 'error');
     }
-}
-
-// ========== Utility Functions ==========
-
-function generateId() {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
-}
-
-// Normalise a configured hostname: lower-case, no scheme, no path, no port.
-// Must stay in sync with normalizeHost() in service-worker.js — content-script
-// match patterns and host permissions cannot express ports, so both strip them.
-function normalizeDomain(input) {
-    if (!input || typeof input !== 'string') return '';
-    let host = input.trim().toLowerCase();
-    host = host.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
-    const at = host.lastIndexOf('@');
-    if (at !== -1) host = host.slice(at + 1);
-    host = host.split('/')[0].split('?')[0].split('#')[0];
-    if (host.startsWith('[')) {
-        const end = host.indexOf(']');
-        if (end !== -1) host = host.slice(0, end + 1);
-    } else {
-        const colon = host.indexOf(':');
-        if (colon !== -1) host = host.slice(0, colon);
-    }
-    return host.replace(/\.$/, '');
-}
-
-// Hostname of a webhook URL, '' when the URL is malformed.
-function hostOfUrl(url) {
-    try {
-        return new URL(url).hostname.toLowerCase();
-    } catch (_) {
-        return '';
-    }
-}
-
-function validateDomain(domain) {
-    // Empty domain is invalid
-    if (!domain) {
-        return false;
-    }
-    
-    // Reject if contains protocol prefix - must be exact match
-    if (/^https?:\/\//i.test(domain)) {
-        return false;
-    }
-    
-    // Reject if contains any slash (path)
-    if (domain.includes('/')) {
-        return false;
-    }
-    
-    // Reject common invalid patterns
-    if (/^(http:|https:|ftp:|ftps:)/i.test(domain)) {
-        return false;
-    }
-    
-    // Extract domain without port for validation
-    const domainWithoutPort = domain.split(':')[0];
-    
-    // Basic domain validation regex
-    // Allows: example.com, sub.example.com, example.co.uk, localhost, 192.168.1.1
-    const domainRegex = /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
-    const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-    const localhostRegex = /^localhost$/i;
-    
-    // Validate domain/IP part
-    const isValidDomain = domainRegex.test(domainWithoutPort) || 
-                          ipRegex.test(domainWithoutPort) || 
-                          localhostRegex.test(domainWithoutPort);
-    
-    if (!isValidDomain) {
-        return false;
-    }
-    
-    // If there's a port, validate it
-    if (domain.includes(':')) {
-        const port = domain.split(':')[1];
-        const portNum = parseInt(port, 10);
-        if (!port || isNaN(portNum) || portNum < 1 || portNum > 65535) {
-            return false;
-        }
-    }
-    
-    return true;
 }
 
 function closeModal(modalId) {
@@ -2172,26 +2012,6 @@ function clearSiteModal() {
     document.getElementById('siteEnabled').disabled = false;
 }
 
-function escapeHtml(text) {
-    if (text === null || text === undefined) return '';
-    return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function getMatchTypeLabel(matchType) {
-    const labels = {
-        'exact': i18n.t('matchTypeExact'),
-        'contains': i18n.t('matchTypeContains'),
-        'startsWith': i18n.t('matchTypeStartsWith'),
-        'regex': i18n.t('matchTypeRegex')
-    };
-    return labels[matchType] || matchType;
-}
-
 // Test Webhook connection
 async function testWebhookConnection(url, headersText) {
     if (!url) {
@@ -2221,7 +2041,7 @@ async function testWebhookConnection(url, headersText) {
     const btn = document.activeElement;
     const originalText = btn.innerText;
     btn.disabled = true;
-    btn.innerText = 'Testing...';
+    btn.innerText = i18n.t('msgTesting');
 
     try {
         const payload = {
@@ -2342,175 +2162,6 @@ async function clearLogs() {
         showMessage(i18n.t('msgLogsCleared'), 'success');
         loadLogs();
     } else {
-        showMessage('Failed to clear logs', 'error');
+        showMessage(i18n.t('msgClearLogsFailed'), 'error');
     }
 }
-
-// ============================================================================
-// Export / Import Configuration
-// ============================================================================
-
-// Export configuration to JSON file
-async function exportConfiguration() {
-    try {
-        // Get all configuration from storage
-        const localData = await chrome.storage.local.get(['savedWebhooks', 'webhooks', 'sites', 'configVersion', 'captureStats']);
-        const syncData = await chrome.storage.sync.get(['globalConfig']);
-        
-        // Prepare export data
-        const exportData = {
-            version: '2.0.0',
-            exportedAt: new Date().toISOString(),
-            config: {
-                // Main configuration
-                savedWebhooks: localData.savedWebhooks || localData.webhooks || [],
-                sites: localData.sites || [],
-                globalConfig: syncData.globalConfig || {},
-                configVersion: localData.configVersion || 2
-            },
-            // Statistics (optional)
-            stats: {
-                captureStats: localData.captureStats || {}
-            }
-        };
-        
-        // Create download link
-        const dataStr = JSON.stringify(exportData, null, 2);
-        const dataBlob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(dataBlob);
-        
-        // Generate filename with timestamp
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 19);
-        const filename = `api-mirror-config-${timestamp}.json`;
-        
-        // Trigger download
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        
-        showMessage(i18n.t('msgExportSuccess') || 'Configuration exported successfully', 'success');
-        
-    } catch (error) {
-        console.error('Export failed:', error);
-        showMessage(i18n.t('msgExportFailed') || `Export failed: ${error.message}`, 'error');
-    }
-}
-
-// Import configuration from JSON file
-async function importConfiguration(file) {
-    try {
-        // CRITICAL: Check file size before reading (max 10MB)
-        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-        if (file.size > MAX_FILE_SIZE) {
-            throw new Error(`File too large: ${(file.size / 1024 / 1024).toFixed(2)}MB (max 10MB)`);
-        }
-        
-        // Read file
-        const text = await file.text();
-        
-        // CRITICAL: Check text length
-        if (text.length > MAX_FILE_SIZE) {
-            throw new Error('File content too large');
-        }
-        
-        const importData = JSON.parse(text);
-        
-        // Validate import data structure
-        if (!importData.config) {
-            throw new Error('Invalid configuration file format: missing config object');
-        }
-        
-        if (!importData.config.sites || !Array.isArray(importData.config.sites)) {
-            throw new Error('Invalid configuration file format: sites must be an array');
-        }
-        
-        // Show confirmation dialog
-        const confirmed = await showConfirmDialog({
-            title: i18n.t('msgImportConfig') || 'Import Configuration',
-            message: i18n.t('msgConfirmImport') || 'This will replace your current configuration. Continue?',
-            confirmText: i18n.t('btnImport') || 'Import',
-            confirmType: 'warning'
-        });
-        
-        if (!confirmed) return;
-        
-        // Import configuration
-        const configToImport = {
-            savedWebhooks: importData.config.savedWebhooks || [],
-            sites: importData.config.sites || [],
-            globalConfig: importData.config.globalConfig || {},
-            configVersion: importData.config.configVersion || 2
-        };
-        
-        // Save to local storage (webhooks and sites - large data)
-        await chrome.storage.local.set({
-            savedWebhooks: configToImport.savedWebhooks,
-            webhooks: configToImport.savedWebhooks,
-            sites: configToImport.sites,
-            configVersion: configToImport.configVersion
-        });
-        
-        // Save to sync storage (global config - small data)
-        await chrome.storage.sync.set({
-            globalConfig: configToImport.globalConfig
-        });
-        
-        // Optionally import statistics
-        if (importData.stats && importData.stats.captureStats) {
-            await chrome.storage.local.set({
-                captureStats: importData.stats.captureStats
-            });
-        }
-        
-        // Ask the service worker to refresh its cache and re-register the
-        // dynamic content scripts for the imported sites.
-        await new Promise((resolve) => {
-            chrome.runtime.sendMessage({
-                type: 'UPDATE_CONFIG',
-                config: {
-                    savedWebhooks: configToImport.savedWebhooks,
-                    webhooks: configToImport.savedWebhooks,
-                    sites: configToImport.sites,
-                    globalConfig: configToImport.globalConfig,
-                    configVersion: 2
-                }
-            }, (resp) => {
-                if (chrome.runtime.lastError) {
-                    console.warn('[Config] UPDATE_CONFIG after import failed:', chrome.runtime.lastError.message);
-                }
-                resolve();
-            });
-        });
-        
-        showMessage(i18n.t('msgImportSuccess') || 'Configuration imported successfully', 'success');
-        
-        // Reload page to refresh all displays
-        setTimeout(() => {
-            location.reload();
-        }, 1000);
-        
-    } catch (error) {
-        console.error('Import failed:', error);
-        showMessage(i18n.t('msgImportFailed') || `Import failed: ${error.message}`, 'error');
-    }
-}
-
-// Event listeners for export/import buttons
-document.getElementById('exportConfigBtn')?.addEventListener('click', exportConfiguration);
-
-document.getElementById('importConfigBtn')?.addEventListener('click', () => {
-    document.getElementById('importFileInput').click();
-});
-
-document.getElementById('importFileInput')?.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) {
-        importConfiguration(file);
-        // Reset input to allow importing the same file again
-        e.target.value = '';
-    }
-});

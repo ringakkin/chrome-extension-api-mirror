@@ -9,10 +9,10 @@ const { readSource, extractFunction } = require('./lib/extract');
 
 function loadWorkerMatchers() {
     const src = readSource('service-worker.js');
-    const code = ['normalizeHost', 'matchDomain', 'matchURL']
+    const code = ['normalizeHost', 'isRootDomain', 'matchDomain', 'matchURL']
         .map((name) => extractFunction(src, name))
         .join('\n');
-    const factory = new Function('debugLog', 'console', code + '\nreturn { normalizeHost, matchDomain, matchURL };');
+    const factory = new Function('debugLog', 'console', code + '\nreturn { normalizeHost, isRootDomain, matchDomain, matchURL };');
     return factory(() => {}, console);
 }
 
@@ -44,7 +44,7 @@ function loadPageMatcher() {
 }
 
 module.exports = async ({ check }) => {
-    const { normalizeHost, matchDomain, matchURL } = loadWorkerMatchers();
+    const { normalizeHost, isRootDomain, matchDomain, matchURL } = loadWorkerMatchers();
     const page = loadPageMatcher();
 
     // --- normalizeHost -------------------------------------------------------
@@ -69,6 +69,21 @@ module.exports = async ({ check }) => {
         matchDomain('example.com', 'example.org'), false);
     check('domain: third-level host is not treated as root',
         matchDomain('a.example.co.uk', 'example.co.uk'), false);
+    check('domain: multi-part suffix root matches its subdomain',
+        matchDomain('example.co.uk', 'api.example.co.uk'), true);
+    check('domain: multi-part suffix unrelated host rejected',
+        matchDomain('example.co.uk', 'api.example.com'), false);
+    check('domain: localhost is not a root domain wildcard',
+        matchDomain('localhost', 'sub.localhost'), false);
+
+    // --- isRootDomain --------------------------------------------------------
+    check('root: plain two-part domain', isRootDomain('example.com'), true);
+    check('root: multi-part public suffix', isRootDomain('example.co.uk'), true);
+    check('root: multi-part suffix for CN', isRootDomain('example.com.cn'), true);
+    check('root: deeper subdomain not root', isRootDomain('a.example.co.uk'), false);
+    check('root: IPv4 literal not root', isRootDomain('192.168.1.1'), false);
+    check('root: IPv6 literal not root', isRootDomain('[::1]'), false);
+    check('root: unknown three-part suffix not root', isRootDomain('a.b.example'), false);
 
     // --- matchURL (worker side) ---------------------------------------------
     check('url exact: path pattern matches absolute URL',

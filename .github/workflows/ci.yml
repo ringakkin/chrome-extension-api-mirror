@@ -22,7 +22,7 @@ jobs:
       - name: Syntax check (all extension scripts)
         run: |
           set -e
-          for f in service-worker.js content-main.js content-bridge.js i18n.js config/config.js popup/popup.js; do
+          for f in service-worker.js content-main.js content-bridge.js i18n.js config/config-utils.js config/config.js config/config-transfer.js popup/popup.js; do
             echo "node --check $f"
             node --check "$f"
           done

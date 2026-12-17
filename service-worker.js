@@ -213,31 +213,42 @@ let _pendingLogs = null;       // in-memory deliveryLogs accumulator (newest fir
 let _logsSeedPromise = null;   // promise lock: prevents thundering-herd on logs seeding
 let _statsFlushTimer = null;
 let _statsSeedPromise = null;  // promise lock: prevents thundering-herd on stats seeding
-const STATS_FLUSH_INTERVAL_MS = 2000; // flush at most every 2s
+const STATS_FLUSH_INTERVAL_MS = 2000; // fallback flush interval for bursts
+
+function flushStatsNow() {
+    if (_statsFlushTimer) {
+        clearTimeout(_statsFlushTimer);
+        _statsFlushTimer = null;
+    }
+    if (!_statsDirty) return;
+    _statsDirty = false;
+    const updates = {};
+    if (_pendingStats !== null) updates.captureStats = _pendingStats;
+    if (_pendingLogs !== null) updates.deliveryLogs = _pendingLogs;
+    if (Object.keys(updates).length === 0) return;
+    try {
+        chrome.storage.local.set(updates, () => {
+            if (chrome.runtime.lastError) {
+                console.error('[API Mirror] Deferred storage flush error:', chrome.runtime.lastError.message);
+            }
+        });
+    } catch (error) {
+        console.error('[API Mirror] Deferred storage flush failed:', error.message);
+    }
+}
 
 function _scheduleStatsFlush() {
     if (_statsFlushTimer) return;
     _statsFlushTimer = setTimeout(() => {
         _statsFlushTimer = null;
-        if (!_statsDirty) return;
-        _statsDirty = false;
-        const updates = {};
-        if (_pendingStats !== null) updates.captureStats = _pendingStats;
-        if (_pendingLogs !== null) updates.deliveryLogs = _pendingLogs;
-        if (Object.keys(updates).length > 0) {
-            chrome.storage.local.set(updates, () => {
-                if (chrome.runtime.lastError) {
-                    console.error('[API Mirror] Deferred storage flush error:', chrome.runtime.lastError.message);
-                }
-            });
-        }
+        flushStatsNow();
     }, STATS_FLUSH_INTERVAL_MS);
 }
 
 // Durability hook for worker shutdown. MV3 does NOT reliably fire onSuspend, so
-// every queue mutation is already mirrored to storage; this only shortens the
-// window when the hook does run. Attempting a network flush here was worse than
-// useless: the worker is typically killed before fetch() resolves.
+// captures flush at event boundaries too; this shortens the window further when
+// the hook does run. Attempting a network flush here was worse than useless: the
+// worker is typically killed before fetch() resolves.
 chrome.runtime.onSuspend?.addListener(() => {
     if (_batchPersistTimer) {
         clearTimeout(_batchPersistTimer);
@@ -248,17 +259,7 @@ chrome.runtime.onSuspend?.addListener(() => {
     } catch (err) {
         console.error('[API Mirror] Error persisting pending batches:', err);
     }
-    // Flush pending storage writes
-    if (_statsFlushTimer) clearTimeout(_statsFlushTimer);
-    _statsFlushTimer = null;
-    if (!_statsDirty) return;
-    _statsDirty = false;
-    const updates = {};
-    if (_pendingStats !== null) updates.captureStats = _pendingStats;
-    if (_pendingLogs !== null) updates.deliveryLogs = _pendingLogs;
-    if (Object.keys(updates).length > 0) {
-        chrome.storage.local.set(updates);
-    }
+    flushStatsNow();
 });
 
 // Fetch with timeout protection
@@ -423,9 +424,17 @@ const BATCH_STORAGE_KEY = 'pendingBatches';
 const BATCH_ALARM_NAME = 'api-mirror-batch-flush';
 const BATCH_PERSIST_BYTE_LIMIT = 2 * 1024 * 1024; // stay well inside the local quota
 const BATCH_DEFAULT_WAIT_MS = 5000;
+const BATCH_INFLIGHT_TIMEOUT_MS = 35000; // fetch timeout is 30s; alarm retries after this
+const BATCH_HARD_CAP = 20;
 
 let _batchPersistTimer = null;
 let _batchRestorePromise = null;
+let _flightSeq = 0;
+
+// Queues currently being sent. They stay persisted until the request resolves
+// so a worker crash during a send retries the batch instead of losing it
+// (at-least-once delivery).
+const inFlightBatches = new Map(); // key: flightId, value: queue-like snapshot
 
 // Debounced: a burst of captures produces one write instead of one per item.
 function scheduleBatchPersist() {
@@ -442,8 +451,8 @@ function scheduleBatchPersist() {
  */
 function serializeBatchQueues() {
     const entries = [];
-    for (const [key, queue] of batchQueues.entries()) {
-        if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
+    const pushEntry = (key, queue, inFlight) => {
+        if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) return;
         entries.push({
             key: key,
             items: queue.items,
@@ -452,9 +461,12 @@ function serializeBatchQueues() {
             maxWaitMs: queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS,
             retryCount: queue._retryCount || 0,
             savedAt: queue.savedAt || Date.now(),
-            dueAt: typeof queue._dueAt === 'number' ? queue._dueAt : null
+            dueAt: typeof queue._dueAt === 'number' ? queue._dueAt : null,
+            inFlight: !!inFlight
         });
-    }
+    };
+    for (const [key, queue] of batchQueues.entries()) pushEntry(key, queue, false);
+    for (const [key, queue] of inFlightBatches.entries()) pushEntry(key, queue, true);
     return entries;
 }
 
@@ -465,12 +477,14 @@ function scheduleBatchAlarmForQueues() {
     if (!chrome.alarms) return;
     try {
         let earliest = Infinity;
-        for (const queue of batchQueues.values()) {
-            if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
-            const dueAt = typeof queue._dueAt === 'number'
-                ? queue._dueAt
-                : Date.now() + (queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS);
-            if (dueAt < earliest) earliest = dueAt;
+        for (const store of [batchQueues, inFlightBatches]) {
+            for (const queue of store.values()) {
+                if (!queue || !Array.isArray(queue.items) || queue.items.length === 0) continue;
+                const dueAt = typeof queue._dueAt === 'number'
+                    ? queue._dueAt
+                    : Date.now() + (queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS);
+                if (dueAt < earliest) earliest = dueAt;
+            }
         }
         if (earliest === Infinity) {
             const cleared = chrome.alarms.clear(BATCH_ALARM_NAME);
@@ -527,10 +541,17 @@ async function restoreBatchQueues() {
         const now = Date.now();
         let restored = 0;
 
-        for (const entry of entries) {
-            if (!entry || typeof entry.key !== 'string') continue;
-            if (!Array.isArray(entry.items) || entry.items.length === 0) continue;
-            if (!entry.webhook || !entry.webhook.url) continue;
+        const validEntries = entries.filter(entry =>
+            entry && typeof entry.key === 'string' &&
+            Array.isArray(entry.items) && entry.items.length > 0 &&
+            entry.webhook && entry.webhook.url
+        );
+        // Restore waiting queues first so an in-flight snapshot for the same key
+        // can be merged in front of newer items instead of being dropped.
+        const pendingEntries = validEntries.filter(entry => !entry.inFlight);
+        const flightEntries = validEntries.filter(entry => entry.inFlight);
+
+        for (const entry of pendingEntries) {
             // A live capture may already have rebuilt this queue; keep the newer one.
             if (batchQueues.has(entry.key)) continue;
 
@@ -555,6 +576,45 @@ async function restoreBatchQueues() {
                     console.error('[API Mirror] Restored batch flush error:', err.message);
                 });
             }, delay);
+            restored++;
+        }
+
+        for (const entry of flightEntries) {
+            const existing = batchQueues.get(entry.key);
+            let items = entry.items;
+            if (existing) {
+                if (!Array.isArray(existing.items)) existing.items = [];
+                items = [...items, ...existing.items];
+                if (existing.timer) {
+                    clearTimeout(existing.timer);
+                    existing.timer = null;
+                }
+            }
+            if (items.length > BATCH_HARD_CAP) {
+                items = items.slice(-BATCH_HARD_CAP);
+            }
+            const queue = existing || {
+                items: [],
+                timer: null,
+                webhook: entry.webhook,
+                extraParams: entry.extraParams || null,
+                maxWaitMs: entry.maxWaitMs || BATCH_DEFAULT_WAIT_MS,
+                savedAt: entry.savedAt || now
+            };
+            queue.items = items;
+            queue.timer = null;
+            queue.webhook = queue.webhook || entry.webhook;
+            queue.extraParams = queue.extraParams || entry.extraParams || null;
+            queue.maxWaitMs = entry.maxWaitMs || queue.maxWaitMs || BATCH_DEFAULT_WAIT_MS;
+            queue.savedAt = now;
+            queue._dueAt = now;
+            queue._retryCount = Math.min((entry.retryCount || 0) + 1, 2);
+            batchQueues.set(entry.key, queue);
+            queue.timer = setTimeout(() => {
+                flushBatch(entry.key, queue.webhook).catch(err => {
+                    console.error('[API Mirror] Restored in-flight batch flush error:', err.message);
+                });
+            }, 0);
             restored++;
         }
 
@@ -673,13 +733,26 @@ async function flushBatch(key, webhook) {
     const items = [...queue.items];
     // Snapshot extraParams from the queue before deletion so retries reuse them
     const extraParams = queue.extraParams || null;
+    const retryCount = queue._retryCount || 0;
     
-    // CRITICAL: Clear timer and delete queue from Map to prevent memory leak
+    // CRITICAL: Clear timer and move the snapshot to in-flight persistence so a
+    // worker crash during fetch retries the batch instead of losing it.
     if (queue.timer) {
         clearTimeout(queue.timer);
     }
-    batchQueues.delete(key); // Remove queue object after flushing
-    scheduleBatchPersist();
+    batchQueues.delete(key); // Remove waiting queue object after snapshot
+    const flightId = `${key}::${++_flightSeq}`;
+    inFlightBatches.set(flightId, {
+        items: items,
+        timer: null,
+        webhook: webhook,
+        extraParams: extraParams,
+        maxWaitMs: 0,
+        savedAt: Date.now(),
+        _dueAt: Date.now() + BATCH_INFLIGHT_TIMEOUT_MS,
+        _retryCount: retryCount
+    });
+    await persistBatchQueues();
     
     debugLog(`Flushing batch for ${key}: ${items.length} items`);
     
@@ -738,6 +811,8 @@ async function flushBatch(key, webhook) {
             throw httpError;
         }
         
+        inFlightBatches.delete(flightId);
+        scheduleBatchPersist();
         logDelivery(webhook.name || webhook.url, webhook.url, `Batch (${items.length} items)`, response.status, duration, true);
         debugLog(`Successfully sent batch to ${webhook.name || webhook.url}`);
         
@@ -745,8 +820,8 @@ async function flushBatch(key, webhook) {
         console.error('[API Mirror] Failed to send batch:', error);
         logDelivery(webhook.name || webhook.url, webhook.url, `Batch (${items.length} items)`, error.httpStatus || 0, error.duration || 0, false, error.message);
         
-        // Re-queue items on transient failure (up to 2 retries)
-        const retryCount = (queue ? queue._retryCount : 0) || 0;
+        // The send attempt is finished — either schedule a retry or drop it.
+        inFlightBatches.delete(flightId);
         const isRetryable = error instanceof TypeError || error.message.includes('timeout');
         if (isRetryable && retryCount < 2) {
             // Merge with any new items that arrived during the failed send
@@ -759,7 +834,6 @@ async function flushBatch(key, webhook) {
             // is persistently failing under high traffic. Drop oldest items first
             // (FIFO) — newest data is most valuable for monitoring, and oldest
             // items have already been retried.
-            const BATCH_HARD_CAP = 20;
             const droppedCount = mergedItems.length > BATCH_HARD_CAP
                 ? mergedItems.length - BATCH_HARD_CAP : 0;
             if (droppedCount > 0) {
@@ -790,6 +864,8 @@ async function flushBatch(key, webhook) {
             }, 3000); // retry after 3s
             scheduleBatchPersist();
             debugLog(`Batch re-queued for retry (${retryCount + 1}/2):`, key, `${mergedItems.length} items`);
+        } else {
+            scheduleBatchPersist();
         }
     }
 }
@@ -913,11 +989,9 @@ async function registerContentScriptsForSite(site) {
             `*://${domain}/*`
         ];
         
-        // Only add wildcard subdomain pattern if domain is a root domain (e.g., example.com)
-        // This prevents excessive matching (e.g., api.example.com shouldn't match www.example.com)
-        const domainParts = domain.split('.');
-        if (domainParts.length === 2) {
-            // Root domain like "example.com" - include subdomains
+        // Only add wildcard subdomain pattern for registrable root domains
+        // (e.g. example.com or example.co.uk), not for subdomains such as api.example.com.
+        if (isRootDomain(domain)) {
             matchPatterns.push(`*://*.${domain}/*`);
         }
         // If it's already a subdomain like "api.example.com", only match that specific subdomain
@@ -1178,10 +1252,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     
     // Clear statistics — also wipes daily buckets
     if (message.type === 'CLEAR_STATS') {
-        // Reset in-memory accumulator
+        // Reset in-memory accumulator and persist immediately
         _pendingStats = { totalCount: 0, lastCaptureTime: null, siteStats: {}, dailyStats: {} };
         _statsDirty = true;
-        _scheduleStatsFlush();
+        flushStatsNow();
         updateBadge(0);
         sendResponse({ success: true });
         return true;
@@ -1296,6 +1370,34 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                         }
                     }
                 }
+
+                // Same check for webhook hosts (saved library + inline targets):
+                // without host permission the delivery POST is subject to CORS.
+                const webhooksNeedingPermission = [];
+                const checkedWebhookHosts = new Set();
+                const checkWebhookHost = async (url) => {
+                    if (!url) return;
+                    let host = '';
+                    try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return; }
+                    if (!host || checkedWebhookHosts.has(host)) return;
+                    checkedWebhookHosts.add(host);
+                    try {
+                        const ok = await chrome.permissions.contains({ origins: [`*://${host}/*`] });
+                        if (!ok) webhooksNeedingPermission.push(host);
+                    } catch (_) {}
+                };
+                for (const webhook of (config.savedWebhooks || config.webhooks || [])) {
+                    if (webhook && webhook.url) await checkWebhookHost(webhook.url);
+                }
+                for (const site of config.sites || []) {
+                    for (const api of (site && site.apis) || []) {
+                        for (const target of (api && api.webhooks) || []) {
+                            if (target && target.type === 'inline' && target.url) {
+                                await checkWebhookHost(target.url);
+                            }
+                        }
+                    }
+                }
                 
                 // CRITICAL: Reload tabs in parallel instead of serial for better performance
                 // Use Promise.allSettled to not fail entire operation if one reload fails
@@ -1316,7 +1418,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 
                 sendResponse({ 
                     success: true,
-                    sitesNeedingPermission: sitesNeedingPermission
+                    sitesNeedingPermission: sitesNeedingPermission,
+                    webhooksNeedingPermission: webhooksNeedingPermission
                 });
             } catch (error) {
                 console.error('[API Mirror] UPDATE_CONFIG error:', error);
@@ -1366,10 +1469,25 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     // Clear delivery logs
     if (message.type === 'CLEAR_LOGS') {
-        // Reset in-memory accumulator
+        // Reset in-memory accumulator and persist immediately
         _pendingLogs = [];
         _statsDirty = true;
-        _scheduleStatsFlush();
+        flushStatsNow();
+        sendResponse({ success: true });
+        return true;
+    }
+
+    // Drop in-memory stats/log accumulators after an import replaced storage.
+    if (message.type === 'RELOAD_STATS') {
+        if (_statsFlushTimer) {
+            clearTimeout(_statsFlushTimer);
+            _statsFlushTimer = null;
+        }
+        _pendingStats = null;
+        _pendingLogs = null;
+        _statsSeedPromise = null;
+        _logsSeedPromise = null;
+        _statsDirty = false;
         sendResponse({ success: true });
         return true;
     }
@@ -1440,8 +1558,9 @@ async function handleCapturedAPI(capturedData, sendResponse) {
             return;
         }
         
-        // Update statistics
+        // Update statistics and persist before any network wait
         await updateStats(capturedData);
+        flushStatsNow();
         
         // Forward to multiple webhooks in parallel
         // NOTE: `api.extraParams` (API-rule level user-defined static params) is
@@ -1461,6 +1580,10 @@ async function handleCapturedAPI(capturedData, sendResponse) {
     } catch (error) {
         console.error('[API Mirror] Error handling captured API:', error);
         sendResponse({ success: false, error: error.message });
+    } finally {
+        // Persist stats/logs at the event boundary instead of waiting for the
+        // debounce timer, shrinking the data-loss window if the worker is killed.
+        flushStatsNow();
     }
 }
 
@@ -1481,10 +1604,9 @@ function matchDomain(configuredDomain, currentDomain) {
     if (configured === current) return true;
 
     // Subdomain match: currentDomain must end with ".configured"
-    // Only allow when configured domain is a root domain (2 parts like "example.com")
-    // This mirrors registerContentScriptsForSite which adds *://*.domain/* only for root domains
-    const parts = configured.split('.');
-    if (parts.length === 2 && current.endsWith('.' + configured)) {
+    // Only allow when configured domain is a root domain (e.g. example.com,
+    // example.co.uk). Mirrors registerContentScriptsForSite's match patterns.
+    if (isRootDomain(configured) && current.endsWith('.' + configured)) {
         return true;
     }
 
@@ -1520,6 +1642,33 @@ function normalizeHost(input) {
 
     // Trailing dot ("example.com." is the same host as "example.com")
     return host.replace(/\.$/, '');
+}
+
+// True for registrable root domains where a subdomain wildcard is appropriate.
+// Covers plain two-part domains and common multi-part public suffixes; IP
+// literals, localhost and deeper subdomains stay exact-match only.
+function isRootDomain(domain) {
+    if (!domain || typeof domain !== 'string') return false;
+    if (domain.startsWith('[')) return false; // IPv6 literal
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(domain)) return false; // IPv4
+    const parts = domain.split('.');
+    if (parts.length === 2) return true;
+    if (parts.length === 3) {
+        const suffix = parts.slice(1).join('.');
+        const multiPartSuffixes = new Set([
+            'co.uk', 'org.uk', 'ac.uk', 'gov.uk',
+            'co.jp', 'ne.jp', 'or.jp',
+            'com.cn', 'net.cn', 'org.cn', 'gov.cn',
+            'com.hk', 'com.tw', 'com.au', 'net.au', 'org.au',
+            'co.nz', 'co.kr', 'com.sg', 'com.my', 'com.vn',
+            'co.in', 'com.br', 'com.mx', 'co.za', 'com.tr',
+            'com.ar', 'com.co', 'com.pe', 'com.ph', 'com.id',
+            'co.id', 'com.pk', 'com.eg', 'com.sa', 'com.ua',
+            'com.pl', 'co.il', 'co.th'
+        ]);
+        return multiPartSuffixes.has(suffix);
+    }
+    return false;
 }
 
 // URL matching function with support for multiple match types
@@ -1958,7 +2107,7 @@ async function logDelivery(webhookName, webhookUrl, sourceUrl, status, duration,
     _pendingLogs.unshift(newLog);
     if (_pendingLogs.length > 50) _pendingLogs.length = 50;
     _statsDirty = true;
-    _scheduleStatsFlush();
+    flushStatsNow();
 }
 
 // Wake up suspended workers so queued batches are flushed on time instead of
@@ -1984,7 +2133,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
                 console.error('[API Mirror] Alarm batch flush error:', err.message);
             });
         }
-        if (batchQueues.size > 0) scheduleBatchAlarmForQueues();
+        if (batchQueues.size > 0 || inFlightBatches.size > 0) scheduleBatchAlarmForQueues();
     })();
 });
 

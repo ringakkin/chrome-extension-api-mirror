@@ -910,5 +910,47 @@
   "msgApiNotFound": {
     "message": "未找到该接口",
     "description": "Error shown when the edited API cannot be located"
+  },
+  "btnMoveUp": {
+    "message": "上移",
+    "description": "Tooltip for moving a webhook target up"
+  },
+  "btnMoveDown": {
+    "message": "下移",
+    "description": "Tooltip for moving a webhook target down"
+  },
+  "msgUnnamed": {
+    "message": "未命名",
+    "description": "Fallback name for a saved webhook without a name"
+  },
+  "msgSaveFailed": {
+    "message": "保存配置失败",
+    "description": "Error shown when updating the service worker configuration fails"
+  },
+  "msgTesting": {
+    "message": "测试中...",
+    "description": "Button label while a webhook test request is in flight"
+  },
+  "msgClearLogsFailed": {
+    "message": "清空日志失败",
+    "description": "Error shown when clearing delivery logs fails"
+  },
+  "permAllUrls": {
+    "message": "所有网址",
+    "description": "Label for the broad host permission covering every URL"
+  },
+  "permRevokeAllUrlsMessage": {
+    "message": "确定撤销所有网址的访问权限吗？\n\n在重新授予权限之前，扩展将停止监控站点并发送 Webhook。",
+    "description": "Confirmation message when revoking the broad all-URLs permission"
+  },
+  "permWebhookNeedsPermission": {
+    "message": "Webhook 主机 $HOST$ 尚未授权。请在“权限”标签页授予访问权限，以免推送被拦截。",
+    "description": "Warning shown when a webhook host lacks host permission",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "hooks.example.com"
+      }
+    }
   }
 }

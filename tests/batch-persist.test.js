@@ -15,6 +15,7 @@ function loadBatchHelpers(options = {}) {
     const calls = { set: [], remove: [], flushes: [], warns: [] };
     const timers = [];
     const batchQueues = options.batchQueues || new Map();
+    const inFlightBatches = options.inFlightBatches || new Map();
     const stored = options.stored;
 
     const chrome = {
@@ -28,14 +29,15 @@ function loadBatchHelpers(options = {}) {
     };
 
     const factory = new Function(
-        'batchQueues', 'chrome', 'setTimeout', 'flushBatch', 'debugLog',
-        'safeJSONStringify', 'BATCH_STORAGE_KEY', 'BATCH_DEFAULT_WAIT_MS', 'BATCH_PERSIST_BYTE_LIMIT', 'console',
+        'batchQueues', 'inFlightBatches', 'chrome', 'setTimeout', 'flushBatch', 'debugLog',
+        'safeJSONStringify', 'BATCH_STORAGE_KEY', 'BATCH_DEFAULT_WAIT_MS', 'BATCH_PERSIST_BYTE_LIMIT', 'BATCH_HARD_CAP', 'console',
         `${code}
         return { serializeBatchQueues, persistBatchQueues, restoreBatchQueues };`
     );
 
     const api = factory(
         batchQueues,
+        inFlightBatches,
         chrome,
         (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
         async (key, webhook) => { calls.flushes.push({ key, webhook }); },
@@ -44,10 +46,11 @@ function loadBatchHelpers(options = {}) {
         'pendingBatches',
         5000,
         2 * 1024 * 1024,
+        20,
         { warn: (...args) => calls.warns.push(args.join(' ')), error: () => {} }
     );
 
-    return { api, batchQueues, calls, timers };
+    return { api, batchQueues, inFlightBatches, calls, timers };
 }
 
 const webhook = { id: 'wh1', url: 'https://hooks.example.com/in', name: 'Hook' };
@@ -86,6 +89,26 @@ module.exports = async ({ check }) => {
         check('persist: extraParams are preserved', entry.extraParams, { orgCode: 'X1' });
         check('persist: retry count is preserved', entry.retryCount, 2);
         check('persist: queue webhook is preserved', entry.webhook.url, webhook.url);
+        check('persist: waiting queue is marked not in-flight', entry.inFlight, false);
+    }
+
+    {
+        const inFlight = new Map([
+            ['live::1', {
+                items: [{ url: '/api/c' }],
+                webhook,
+                extraParams: null,
+                maxWaitMs: 0,
+                _dueAt: Date.now() + 35000,
+                _retryCount: 0
+            }]
+        ]);
+        const { api } = loadBatchHelpers({ inFlightBatches: inFlight });
+        const entries = api.serializeBatchQueues();
+
+        check('persist: in-flight batch is serialised', entries.length, 1);
+        check('persist: in-flight batch is flagged', entries[0].inFlight, true);
+        check('persist: in-flight batch keeps dueAt', typeof entries[0].dueAt, 'number');
     }
 
     // ---- persistBatchQueues ---------------------------------------------------
@@ -160,6 +183,79 @@ module.exports = async ({ check }) => {
 
         check('restore: entry without a webhook is dropped', batchQueues.has('nohook'), false);
         check('restore: entry without a webhook arms no timer', timers.length, 0);
+    }
+
+    {
+        // Worker died after persisting an explicit dueAt: restore must honour it.
+        const dueAt = Date.now() + 2000;
+        const { api, batchQueues, timers } = loadBatchHelpers({
+            stored: [{ key: 'due', items: [{ url: '/api/a' }], webhook, maxWaitMs: 5000, savedAt: Date.now() - 60000, dueAt }]
+        });
+        await api.restoreBatchQueues();
+
+        check('restore: persisted dueAt is used', batchQueues.has('due'), true);
+        check('restore: dueAt delay is respected', timers[0].ms <= 2000 && timers[0].ms >= 1900, true);
+    }
+
+    {
+        // In-flight snapshot for the same key merges ahead of fresh items.
+        const existing = new Map([['live', { items: [{ url: '/api/fresh' }], webhook, maxWaitMs: 5000 }]]);
+        const { api, batchQueues, timers } = loadBatchHelpers({
+            batchQueues: existing,
+            stored: [{
+                key: 'live',
+                items: [{ url: '/api/inflight' }],
+                webhook,
+                maxWaitMs: 5000,
+                retryCount: 1,
+                savedAt: Date.now() - 1000,
+                inFlight: true
+            }]
+        });
+        await api.restoreBatchQueues();
+
+        check('restore: in-flight items are prepended to pending items',
+            batchQueues.get('live').items.map(i => i.url), ['/api/inflight', '/api/fresh']);
+        check('restore: in-flight batch flushes immediately', timers.length, 1);
+        check('restore: in-flight batch delay is zero', timers[0].ms, 0);
+        check('restore: in-flight retry count is incremented', batchQueues.get('live')._retryCount, 2);
+    }
+
+    {
+        // Retry count is capped at 2 even if the stored counter is already high.
+        const { api, batchQueues } = loadBatchHelpers({
+            stored: [{
+                key: 'cap',
+                items: [{ url: '/api/a' }],
+                webhook,
+                maxWaitMs: 5000,
+                retryCount: 5,
+                savedAt: Date.now(),
+                inFlight: true
+            }]
+        });
+        await api.restoreBatchQueues();
+
+        check('restore: in-flight retry count is capped', batchQueues.get('cap')._retryCount, 2);
+    }
+
+    {
+        // In-flight overflow is capped to the hard cap, dropping oldest items.
+        const manyItems = Array.from({ length: 25 }, (_, i) => ({ url: `/api/${i}` }));
+        const { api, batchQueues } = loadBatchHelpers({
+            stored: [{
+                key: 'big',
+                items: manyItems,
+                webhook,
+                maxWaitMs: 5000,
+                savedAt: Date.now(),
+                inFlight: true
+            }]
+        });
+        await api.restoreBatchQueues();
+
+        check('restore: in-flight batch is capped', batchQueues.get('big').items.length, 20);
+        check('restore: newest items are kept', batchQueues.get('big').items[19].url, '/api/24');
     }
 
     {

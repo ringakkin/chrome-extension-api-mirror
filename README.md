@@ -326,6 +326,8 @@ Custom Headers (optional):
 2. Create a webhook with name, URL, headers
 3. Select it when adding API targets
 
+> Saving a webhook asks for the webhook host's permission so the extension's delivery POST is not blocked by CORS. If you deny it, the webhook still saves and the **Permissions** tab can grant access later.
+
 ### Step 4: Test
 
 1. Visit the configured website
@@ -512,7 +514,9 @@ Result: Build dashboards from captured API data
 ├── ADVANCED_FEATURES.md      # Rate limiting, batching, filters, extra params
 ├── config/
 │   ├── config.html           # Configuration UI
+│   ├── config-utils.js       # Pure validation/escaping/import-normalisation helpers
 │   ├── config.js             # Configuration logic
+│   ├── config-transfer.js    # Configuration export / import
 │   └── config.css            # UI styles
 ├── popup/
 │   ├── popup.html            # Quick view UI
@@ -603,17 +607,31 @@ cd chrome-extension-api-mirror
 Everything runs on plain Node.js — no `npm install`, no dependencies.
 
 ```bash
-# Behaviour tests: URL/host matching (both sides) + handshake retry
+# Behavior tests: URL/host matching, handshake retry, batch durability, import validation
 node tests/run.js
 
 # Syntax check every script
-for f in service-worker.js content-main.js content-bridge.js i18n.js config/config.js popup/popup.js; do node --check "$f"; done
+for f in service-worker.js content-main.js content-bridge.js i18n.js config/config-utils.js config/config.js config/config-transfer.js popup/popup.js; do node --check "$f"; done
 
 # Verify en/zh catalogs agree with each other and with the code
 node .github/scripts/check-locales.js
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same commands plus JSON and manifest validation on every push and pull request.
+
+### Real Chrome smoke-test checklist
+
+Unit tests cannot exercise MV3 lifecycle, permissions or real web pages. Before a release, load the unpacked extension in Chrome and verify:
+
+1. **Load & locales** — `chrome://extensions` shows no errors; switch Chrome's UI language between English, Simplified Chinese and Traditional Chinese and confirm the popup, options page, tooltips and extension action title are translated.
+2. **Site permission flow** — add a site such as `example.com`; saving shows the warning until access is granted; granting in the **Permissions** tab adds the site and subdomain patterns; revoking (including a broad **All URLs** grant) removes them and stops capture.
+3. **Webhook permission prompt** — add a webhook on a host without permission; saving requests that host's permission, and a denied prompt shows the warning but still saves the webhook.
+4. **Capture & forwarding** — open a configured site, trigger a matching request, and confirm the webhook receives it, the **Statistics** tab updates immediately and a delivery log is written.
+5. **Service worker lifecycle** — in the service worker DevTools, click **Stop** right after a capture and after enabling batch mode with a 30s wait; confirm statistics/logs and queued batch items survive and flush after the worker restarts (batch mode may duplicate on crash, which is expected at-least-once behavior).
+6. **Handshake retries** — load the site, then restore it from the back/forward cache or switch tabs back; capture must resume without reloading the page.
+7. **Import / export** — export a config, import it, and verify sites, webhooks, advanced options and stats are restored; importing a malformed file (invalid site domain, non-array sites, wrong JSON) is rejected with an error.
+8. **Permissions tab wildcards** — grant a broad host permission; it appears as a single **All URLs** row and revoking it removes the wildcard origins.
+9. **CI parity** — `node tests/run.js` and `node .github/scripts/check-locales.js` pass locally from the repo root.
 
 ---
 
